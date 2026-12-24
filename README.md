@@ -20,8 +20,14 @@ Online 2D multiplayer territory capture game ("jogo dos pontinhos") on a **7×9*
 
 ## Tech Stack
 - **Frontend:** React, Vite, JavaScript
+- **Runtime:** Node.js 22.24.0
 - **Backend / Realtime:** Supabase (PostgreSQL, Realtime, RPC)
 - **Hosting:** GitHub Pages
+
+## Requirements
+
+- Node.js 22.24.0
+- npm compatível com Node.js 22.24.0
 
 ## Local Setup
 

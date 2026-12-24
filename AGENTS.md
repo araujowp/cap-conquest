@@ -2,10 +2,12 @@ Crie um jogo online 2D de pontinhos (territory capture) para dois jogadores em d
 
 ## 1. Stack e Infraestrutura
 - **Frontend:** React + Vite.
+- **Runtime:** Node.js 22.24.0.
 - **Estilização:** Tema escuro, layout moderno e responsivo (mobile-first e desktop).
 - **Backend/Realtime:** Supabase (Postgres + Realtime + Edge Functions/RPC se necessário).
 - **Hospedagem:** GitHub Pages (configure `base` no `vite.config.ts` e workflow/variáveis de ambiente para as chaves públicas do Supabase).
 - **Codificação:** Todos os arquivos devem usar UTF-8 sem BOM.
+- **Ambiente:** Use Node.js 22.24.0 para desenvolvimento, scripts e deploy.
 
 ## 2. Regras do Jogo
 - **Tabuleiro:** Grade retangular de pontos **7×9**, com margens generosas e área de toque/clique espaçada para facilitar o uso em celulares.
