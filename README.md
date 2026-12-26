@@ -1,11 +1,11 @@
 # cap-conquest
 
-Online 2D multiplayer territory capture game ("jogo dos pontinhos") on a **7×9** dot grid, built with React, Vite, JavaScript, and Supabase.
+Online 2D multiplayer territory capture game ("jogo dos pontinhos") on a **7×9** dot grid, built with React, Vite, TypeScript, and Supabase.
 
 ## Features
 - Real-time 2-player online matches across separate devices
 - Dark-mode responsive interface (mobile-first and desktop)
-- Server-processed matchmaking queue (2-second interval)
+- Server-processed matchmaking queue (1-second interval)
 - Server-tracked chess-clock timer with 60 seconds per player and automatic timeout loss
 
 ## Game Rules
@@ -19,7 +19,7 @@ Online 2D multiplayer territory capture game ("jogo dos pontinhos") on a **7×9*
 - **Game Clock:** Each player starts with 60 seconds for the entire match. Only the active player's clock decreases. A valid move switches the active clock and preserves each player's remaining time. When a clock reaches `00:00`, that player loses automatically. The server remains authoritative during disconnections.
 
 ## Tech Stack
-- **Frontend:** React, Vite, JavaScript
+- **Frontend:** React, Vite, TypeScript (strict mode)
 - **Runtime:** Node.js 22.24.0
 - **Backend / Realtime:** Supabase (PostgreSQL, Realtime, RPC)
 - **Hosting:** GitHub Pages

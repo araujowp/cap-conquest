@@ -1,7 +1,8 @@
 Crie um jogo online 2D de pontinhos (territory capture) para dois jogadores em dispositivos separados, pronto para deploy no GitHub Pages e integrado ao Supabase (plano gratuito).
 
 ## 1. Stack e Infraestrutura
-- **Frontend:** React + Vite.
+- **Frontend:** React + Vite + TypeScript.
+- **Tipagem:** Ative `strict: true` no `tsconfig.json`. Use `.tsx` para arquivos com JSX e `.ts` para os demais módulos TypeScript.
 - **Runtime:** Node.js 22.24.0.
 - **Estilização:** Tema escuro, layout moderno e responsivo (mobile-first e desktop).
 - **Backend/Realtime:** Supabase (Postgres + Realtime + Edge Functions/RPC se necessário).
@@ -24,7 +25,7 @@ Crie um jogo online 2D de pontinhos (territory capture) para dois jogadores em d
 - **Relógio da partida:** Cada jogador começa com **1 minuto (60 segundos)** de tempo total. Apenas o relógio do jogador da vez é decrementado, como no xadrez. Quando o relógio chegar a `00:00`, esse jogador perde automaticamente.
 
 ## 3. Arquitetura, Matchmaking e Sincronização
-- **Matchmaking:** Fila de espera no Supabase processada a cada **1 segundos**, pareando dois jogadores automaticamente em uma nova sala.
+- **Matchmaking:** Fila de espera no Supabase processada a cada **1 segundo**, pareando dois jogadores automaticamente em uma nova sala.
 - **Controle de tempo:** Os dois relógios individuais devem ser **controlados e consultados diretamente no servidor**. Use timestamps do servidor (`turn_started_at` / `turn_deadline`) para sincronizar a UI e validar timeout. O relógio continua correndo durante desconexões ou quando o navegador é fechado.
 - **Troca de vez:** Uma jogada válida pausa o relógio do jogador atual e inicia imediatamente o relógio do adversário. O tempo restante é preservado ao receber a vez novamente. Não há acréscimo de tempo por jogada.
 - **Início da partida:** Depois do pareamento, exiba uma contagem regressiva de 3 segundos. O relógio do primeiro jogador começa somente após essa contagem.
@@ -53,9 +54,9 @@ Adapte dimensões e espaçamentos ao celular e ao desktop, mantendo a hierarquia
 ## 5. Estrutura e Entregáveis
 1. **Banco de dados (`supabase/schema.sql`):** Tabelas (`matchmaking_queue`, `rooms`, `moves`), índices, políticas RLS e funções SQL (RPC) para pareamento, registro seguro de jogadas e verificação de timeout no servidor.
 2. **Motor de regras (`src/game/`):** Módulo desacoplado da UI responsável por validar conexões sem diagonais, detectar qualquer formato fechado no tabuleiro 7×9, identificar e bloquear pontos internos, calcular maior área única e área total e determinar o vencedor.
-3. **Camada de serviço (`src/services/`):** Integração com o cliente Supabase, polling/processamento da fila a cada 2 segundos, assinatura Realtime da sala e sincronização dos relógios individuais com o servidor.
+3. **Camada de serviço (`src/services/`):** Integração com o cliente Supabase, polling/processamento da fila a cada 1 segundo, assinatura Realtime da sala e sincronização dos relógios individuais com o servidor.
 4. **Componentes de UI (`src/components/`):** Tela de espera, placar superior, tabuleiro interativo responsivo, barra de progresso inferior e modal/tela de resultado.
-5. **Configuração:** `.env.example` (com `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`), `.editorconfig` (UTF-8 sem BOM) e `README.md` com instruções de setup do Supabase e deploy no GitHub Pages.
+5. **Configuração:** `.env.example` (com `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`), `.editorconfig` (UTF-8 sem BOM) e `README.md` com instruções de setup do Supabase e deploy no GitHub Pages.
 
 ## 5.1 Estrutura oficial de pastas
 
