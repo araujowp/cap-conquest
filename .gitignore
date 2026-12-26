@@ -1,36 +1,6 @@
-# Dependências e caches
 node_modules/
-.npm/
-.pnpm-store/
-.vite/
-.vite-temp/
-.eslintcache
-*.tsbuildinfo
-
-# Builds e cobertura
 dist/
-dist-ssr/
-coverage/
-
-# Variáveis de ambiente locais
 .env
-.env.*
+.env.local
+.env.*.local
 !.env.example
-
-# Estado local da CLI do Supabase
-/supabase/.temp/
-/supabase/.branches/
-
-# Logs
-logs/
-*.log
-
-# Editores e sistema operacional
-.vscode/*
-!.vscode/extensions.json
-.idea/
-*.swp
-*.swo
-.DS_Store
-Thumbs.db
-Desktop.ini

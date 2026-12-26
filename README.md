@@ -6,7 +6,7 @@ Online 2D multiplayer territory capture game ("jogo dos pontinhos") on a **7×9*
 - Real-time 2-player online matches across separate devices
 - Dark-mode responsive interface (mobile-first and desktop)
 - Server-processed matchmaking queue (2-second interval)
-- Server-tracked 15-second turn timer with automatic timeout loss
+- Server-tracked chess-clock timer with 60 seconds per player and automatic timeout loss
 
 ## Game Rules
 - **Board:** 7×9 rectangular dot grid with generous margins and touch-friendly spacing.
@@ -16,7 +16,7 @@ Online 2D multiplayer territory capture game ("jogo dos pontinhos") on a **7×9*
   1. Largest single captured area
   2. Tie-breaker: largest total captured area
   3. If both are equal, the match ends in a draw
-- **Turn Timer:** 15 seconds per move (validated on the server). Running out of time results in an automatic loss.
+- **Game Clock:** Each player starts with 60 seconds for the entire match. Only the active player's clock decreases. A valid move switches the active clock and preserves each player's remaining time. When a clock reaches `00:00`, that player loses automatically. The server remains authoritative during disconnections.
 
 ## Tech Stack
 - **Frontend:** React, Vite, JavaScript
