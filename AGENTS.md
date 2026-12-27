@@ -6,6 +6,8 @@ Crie um jogo online 2D de pontinhos (territory capture) para dois jogadores em d
 - **Runtime:** Node.js 22.24.0.
 - **Estilização:** Tema escuro, layout moderno e responsivo (mobile-first e desktop).
 - **Backend/Realtime:** Supabase (Postgres + Realtime + Edge Functions/RPC se necessário).
+- **Acesso:** Permita jogar sem cadastro ou senha. Ao abrir o jogo, crie ou restaure uma sessão anônima do Supabase Auth e use o UUID da sessão para matchmaking, autorização e sincronização da partida.
+- **Reconexão:** Ao recarregar ou reabrir a página, restaure automaticamente a sessão anônima e recupere a sala do jogador que esteja em `countdown` ou `active`. Reassine o Supabase Realtime, recarregue o tabuleiro e os placares do servidor e retome os relógios com base em `turn_deadline`.
 - **Hospedagem:** GitHub Pages (configure `base` no `vite.config.ts` e workflow/variáveis de ambiente para as chaves públicas do Supabase).
 - **Codificação:** Todos os arquivos devem usar UTF-8 sem BOM.
 - **Ambiente:** Use Node.js 22.24.0 para desenvolvimento, scripts e deploy.
@@ -13,32 +15,41 @@ Crie um jogo online 2D de pontinhos (territory capture) para dois jogadores em d
 ## 2. Regras do Jogo
 - **Tabuleiro:** Grade retangular de pontos **7×9**, com margens generosas e área de toque/clique espaçada para facilitar o uso em celulares.
 - **Conexões:** Apenas linhas horizontais e verticais entre pontos adjacentes (sem diagonais).
+- **Interação para conectar pontos:** Permita selecionar o ponto **A** e depois o ponto **B** com clique ou toque. Permita também iniciar no ponto **A** e arrastar até o ponto **B** usando mouse, toque ou caneta. Ao soltar, envie a conexão se os pontos forem adjacentes e ainda estiverem disponíveis. Destaque visualmente a origem, o destino e a linha em pré-visualização durante o arraste.
+- **Turno do jogador:** Enquanto for a vez do adversário, desabilite seleção, arraste e envio de conexões no cliente. O servidor deve validar `current_player_id` em toda jogada e rejeitar tentativas fora da vez, mesmo que o cliente esteja manipulando a interface.
 - **Fechamento de área:** Aceita **qualquer formato fechado** (não apenas quadrados 1×1).
 - **Ao fechar uma área:**
-  - O jogador ganha uma jogada extra.
+  - Cada jogada que fecha uma ou mais áreas dá direito a uma jogada extra. Capturas consecutivas mantêm a vez e o relógio do jogador continua correndo, sem pausa ou acréscimo.
   - Todos os pontos internos à área fechada ficam **bloqueados**.
   - Apenas conexões externas na borda da área permanecem permitidas.
 - **Critério de vitória:**
   1. Vence quem conquistar a **maior área única** (maior região contígua/polígono fechado).
   2. Em caso de empate, desempata pela **área total** conquistada.
   3. Se ambas forem iguais, a partida termina em empate.
-- **Relógio da partida:** Cada jogador começa com **1 minuto (60 segundos)** de tempo total. Apenas o relógio do jogador da vez é decrementado, como no xadrez. Quando o relógio chegar a `00:00`, esse jogador perde automaticamente.
+- **Saída voluntária:** Sair de uma partida em andamento é uma desistência. O jogador que sair perde imediatamente, o adversário vence e o resultado registra o motivo **desistência**.
+- **Relógio da partida:** Cada jogador começa com **1 minuto (60 segundos)** de tempo total. Os dois relógios permanecem sempre visíveis, identificados como **Você** e **Adversário**, tanto durante a sua vez quanto durante a vez do oponente. Apenas o relógio do jogador da vez é decrementado, como no xadrez. Quando o relógio chegar a `00:00`, esse jogador perde automaticamente.
 
 ## 3. Arquitetura, Matchmaking e Sincronização
 - **Matchmaking:** Fila de espera no Supabase processada a cada **1 segundo**, pareando dois jogadores automaticamente em uma nova sala.
-- **Controle de tempo:** Os dois relógios individuais devem ser **controlados e consultados diretamente no servidor**. Use timestamps do servidor (`turn_started_at` / `turn_deadline`) para sincronizar a UI e validar timeout. O relógio continua correndo durante desconexões ou quando o navegador é fechado.
-- **Troca de vez:** Uma jogada válida pausa o relógio do jogador atual e inicia imediatamente o relógio do adversário. O tempo restante é preservado ao receber a vez novamente. Não há acréscimo de tempo por jogada.
+- **Controle de tempo:** Os dois relógios individuais devem ser **controlados e consultados diretamente no servidor**. Use timestamps do servidor (`turn_started_at` / `turn_deadline`) para sincronizar a UI e validar timeout. O relógio continua correndo durante desconexões ou quando o navegador é fechado. Desconectar, recarregar ou reconectar nunca pausa, congela, reinicia ou devolve tempo ao jogador.
+- **Timeout durante desconexão:** Se `turn_deadline` for atingido enquanto o cliente estiver desconectado, a próxima consulta ou evento do servidor deve finalizar a partida por tempo esgotado. Ao reconectar, a UI deve refletir imediatamente o resultado já calculado pelo servidor.
+- **Troca de vez:** Somente uma jogada válida sem captura passa a vez ao adversário. Nesse instante, o servidor preserva o tempo restante do jogador e inicia o relógio do adversário. Durante capturas consecutivas, mantenha `turn_started_at` e `turn_deadline` inalterados.
 - **Início da partida:** Depois do pareamento, exiba uma contagem regressiva de 3 segundos. O relógio do primeiro jogador começa somente após essa contagem.
 - **Sincronização de jogadas:** Via Supabase Realtime, garantindo que ambos os dispositivos vejam o estado exato do tabuleiro, bloqueio de pontos internos, placar e resultado final.
+- **Indicador de reconexão:** Exiba um indicador persistente e visível quando o cliente estiver desconectado ou tentando reconectar, com os estados **Conectado**, **Reconectando...** e **Desconectado**. Ao restabelecer o Supabase Realtime e sincronizar a sala com sucesso, altere para **Conectado** e remova o aviso de reconexão sem alterar o relógio do servidor.
+- **Partida em andamento:** A inicialização deve consultar a sala mais recente ainda pertencente ao jogador antes de exibir matchmaking. Se houver uma partida recuperável, exiba o jogo diretamente. Se a sala estiver `finished` ou `cancelled`, siga para o fluxo normal de nova busca.
 
 ## 4. Interface e Telas (UI/UX)
 - **Tema escuro e responsivo**, com visual limpo e bom contraste para as cores de cada jogador.
 - **Tela de espera / Matchmaking:** Feedback claro de que está buscando oponente (fila a cada 1s) e botão para cancelar busca.
+- **Entrada rápida:** Não exija formulário de cadastro, e-mail ou senha para iniciar uma partida. Se a sessão anônima ainda não existir, crie-a automaticamente antes de entrar na fila.
 - **Tela de jogo:**
   - **Parte superior:** Placar exibindo os dois jogadores, indicação de quem está na vez, **maior área única** e **área total** de cada um.
+  - **Status da conexão:** Indicador de reconexão acessível e com bom contraste, sem bloquear o tabuleiro. Durante a reconexão, informe que o relógio continua sendo controlado pelo servidor.
   - **Centro:** Tabuleiro 7×9 com destaque visual para linhas recém-jogadas, áreas fechadas preenchidas com a cor do dono e pontos internos visualmente bloqueados/desabilitados.
-  - **Parte inferior:** Barra de progresso do tempo restante do jogador da vez, sincronizada com o servidor. Os dois relógios individuais permanecem visíveis no placar.
-- **Tela de fim de partida:** Exibição clara do vencedor (ou empate), motivo (pontuação final ou tempo esgotado), resumo da maior área única e área total, e botão para jogar novamente.
+  - **Controles do tabuleiro:** A conexão deve funcionar por seleção em duas etapas ou por arraste, com área de toque generosa, suporte a pointer events e feedback claro para conexões inválidas. Durante a vez do adversário, os pontos e as linhas devem aparecer desabilitados e não podem iniciar uma jogada.
+  - **Parte inferior:** Barra de progresso do tempo restante do jogador da vez, sincronizada com o servidor. Os dois relógios individuais permanecem sempre visíveis no placar, com os rótulos **Você** e **Adversário**, além do botão **Sair e desistir**.
+- **Tela de fim de partida:** Exibição clara do vencedor (ou empate), motivo (pontuação final, tempo esgotado ou desistência), resumo da maior área única e área total, e botão **Jogar novamente**. Ao clicar, o cliente deve iniciar imediatamente uma nova busca no matchmaking usando a mesma sessão anônima.
 
 ### 4.1 Padrão visual obrigatório
 
@@ -54,7 +65,7 @@ Adapte dimensões e espaçamentos ao celular e ao desktop, mantendo a hierarquia
 ## 5. Estrutura e Entregáveis
 1. **Banco de dados (`supabase/schema.sql`):** Tabelas (`matchmaking_queue`, `rooms`, `moves`), índices, políticas RLS e funções SQL (RPC) para pareamento, registro seguro de jogadas e verificação de timeout no servidor.
 2. **Motor de regras (`src/game/`):** Módulo desacoplado da UI responsável por validar conexões sem diagonais, detectar qualquer formato fechado no tabuleiro 7×9, identificar e bloquear pontos internos, calcular maior área única e área total e determinar o vencedor.
-3. **Camada de serviço (`src/services/`):** Integração com o cliente Supabase, polling/processamento da fila a cada 1 segundo, assinatura Realtime da sala e sincronização dos relógios individuais com o servidor.
+3. **Camada de serviço (`src/services/`):** Integração com o cliente Supabase, autenticação anônima persistente, recuperação da sala em andamento, polling/processamento da fila a cada 1 segundo, assinatura Realtime da sala e sincronização dos relógios individuais com o servidor.
 4. **Componentes de UI (`src/components/`):** Tela de espera, placar superior, tabuleiro interativo responsivo, barra de progresso inferior e modal/tela de resultado.
 5. **Configuração:** `.env.example` (com `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`), `.editorconfig` (UTF-8 sem BOM) e `README.md` com instruções de setup do Supabase e deploy no GitHub Pages.
 

@@ -1,0 +1,31 @@
+import { useGame } from './hooks/useGame'
+import { GameOver } from './components/GameOver/GameOver'
+import { Matchmaking } from './components/Matchmaking/Matchmaking'
+import { Match } from './pages/Match'
+
+export default function App() {
+  const { screen, player, room, now, offset, waitingSince, connection, message, busy, dispatch } = useGame()
+  const connected = connection === 'Conectado'
+  const lobby = screen === 'search' || screen === 'idle'
+  return (
+    <main className={'shell ' + screen}>
+      <section className="panel" aria-label="Cap-Conquest">
+        {screen === 'loading' && <>
+          <h1>Cap-Conquest</h1>
+          <i className="spinner" />
+          <p>{message || 'Recuperando sua sessão...'}</p>
+          {message && <button disabled={busy} onClick={() => dispatch('retry')}>Tentar novamente</button>}
+        </>}
+        {lobby && <Matchmaking searching={screen === 'search'} elapsed={now - offset - waitingSince}
+          connection={connection} busy={busy} onClick={() => dispatch(screen === 'search' ? 'cancel' : 'search')} />}
+        {screen === 'match' && room && <Match room={room} player={player} now={now} connected={connected}
+          busy={busy} onMove={dispatch} onResign={() => dispatch('resign')} />}
+        {screen === 'result' && room && <GameOver room={room} player={player} busy={busy} again={() => dispatch('search')} />}
+        {!lobby && <div className={'connection' + (connected ? '' : ' lost')} role="status">
+          {connection}{!connected && screen === 'match' && ' • O relógio continua no servidor.'}
+        </div>}
+        {message && screen !== 'loading' && <p className="notice" role="alert">{message}</p>}
+      </section>
+    </main>
+  )
+}

@@ -1,0 +1,31 @@
+import { GameBoard } from '../components/GameBoard/GameBoard'
+import { Scoreboard } from '../components/Scoreboard/Scoreboard'
+import { TurnTimer } from '../components/TurnTimer/TurnTimer'
+import { countdownEnd, milliseconds } from '../game/clock'
+import type { Edge, Room } from '../types/game'
+
+export function Match({ room, player, now, busy, connected, onMove, onResign }: {
+  room: Room; player: string; now: number; busy: boolean; connected: boolean
+  onMove: (edge: Edge) => void; onResign: () => void
+}) {
+  const starting = room.status === 'countdown'
+  const turn = room.current_player_id ?? room.player_one_id
+  const color = turn === room.player_one_id ? 'blue' : 'pink'
+  const mine = turn === player
+  const left = milliseconds(room, turn, now)
+  const countdown = Math.max(0, Math.ceil((countdownEnd(room) - now) / 1000))
+  return (
+    <>
+      <h2 className="turn" aria-live="polite">
+        {starting ? 'Partida encontrada' : <>Vez de: <strong className={color}>{mine ? 'Você' : 'Adversário'}</strong></>}
+      </h2>
+      <Scoreboard room={room} player={player} now={now} />
+      <div className="playfield">
+        <GameBoard room={room} disabled={!mine || !connected || busy || !left || starting} onMove={onMove} />
+        {starting && <div role="status" className="countdown">Começa em<b>{countdown || 'Já!'}</b></div>}
+      </div>
+      <TurnTimer ms={left} color={color} />
+      <button disabled={busy || !connected} onClick={onResign}>Sair e desistir</button>
+    </>
+  )
+}

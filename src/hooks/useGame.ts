@@ -1,0 +1,242 @@
+import { useEffect, useRef, useState } from 'react'
+import { identify } from '../services/supabase'
+import { explain, findOpponent, leaveQueue, resign, sendMove, synchronize, watchRoom } from '../services/matches'
+import { countdownEnd, milliseconds } from '../game/clock'
+import { invalidMove } from '../game/rules'
+import type { Connection, Edge, Room } from '../types/game'
+
+interface State {
+  screen: 'loading' | 'search' | 'idle' | 'match' | 'result'
+  player: string
+  room: Room | null
+  connection: Connection
+  offset: number
+  waitingSince: number
+  busy: boolean
+  message: string
+}
+
+type Action = 'cancel' | 'search' | 'retry' | 'resign' | Edge
+const initial: State = {
+  screen: 'loading', player: '', room: null, connection: 'Reconectando...',
+  offset: 0, waitingSince: 0, busy: false, message: '',
+}
+
+// Uma fila local serializa RPCs. Um evento durante uma consulta solicita nova
+// leitura, impedindo que respostas antigas sobrescrevam uma jogada recente.
+function connect(render: (state: State) => void) {
+  let state = initial
+  let stopped = false
+  let running = false
+  let pending = false
+  let command: Action | undefined
+  let subscribed = false
+  let stopWatching: (() => void) | undefined
+  let timer = 0
+  let failures = 0
+  let reconnect = 0
+  let subscriptionVersion = 0
+
+  function update(patch: Partial<State>) {
+    if (stopped) return
+    state = { ...state, ...patch }
+    render(state)
+  }
+
+  function disconnect() {
+    clearTimeout(reconnect)
+    stopWatching?.()
+    stopWatching = undefined
+    subscribed = false
+    subscriptionVersion++
+  }
+
+  function watch(id: string) {
+    if (stopped || stopWatching) return
+    stopWatching = watchRoom(id, wake, ok => {
+      subscriptionVersion++
+      subscribed = ok
+      clearTimeout(reconnect)
+      if (ok) {
+        wake()
+      } else {
+        update({ connection: navigator.onLine ? 'Reconectando...' : 'Desconectado' })
+        reconnect = window.setTimeout(() => {
+          disconnect()
+          wake()
+        }, 3500)
+      }
+    })
+  }
+
+  function accept(room: Room) {
+    if (room.status === 'cancelled') {
+      disconnect()
+      update({ room: null, screen: 'search', waitingSince: Date.now(), connection: 'Conectado' })
+      pending = true
+    } else if (room.status === 'finished') {
+      disconnect()
+      update({ room, screen: 'result', message: '', connection: 'Conectado' })
+    } else {
+      if (state.room?.id !== room.id) disconnect()
+      update({ room, screen: 'match' })
+      watch(room.id)
+    }
+  }
+
+  async function sync(id?: string) {
+    const version = subscriptionVersion
+    const { room, offset } = await synchronize(id)
+    if (stopped) return
+    if (room) accept(room)
+    const ready = state.screen !== 'match' || (subscribed && version === subscriptionVersion)
+    update({ offset, connection: ready ? 'Conectado' : 'Reconectando...', message: '' })
+    return room
+  }
+
+  async function step(action?: Action) {
+    if (!state.player) {
+      const player = await identify()
+      if (stopped) return
+      update({ player })
+    }
+    if (state.screen === 'loading') {
+      if (await sync() || stopped) return
+      update({ screen: 'search', waitingSince: Date.now() })
+    }
+    if (action === 'cancel' && state.screen === 'search') {
+      await leaveQueue()
+      // O pareamento pode ter vencido a corrida contra o cancelamento.
+      if (!await sync()) update({ screen: 'idle' })
+      return
+    }
+    if (action === 'search' && ['idle', 'result'].includes(state.screen)) {
+      update({ room: null, screen: 'search', waitingSince: Date.now(), message: '' })
+    }
+    if (state.screen === 'search') {
+      const id = await findOpponent()
+      if (id) await sync(id)
+      else update({ connection: 'Conectado', message: '' })
+      return
+    }
+    const { room, player, offset } = state
+    if (!room || state.screen !== 'match') {
+      update({ connection: 'Conectado' })
+      return
+    }
+    if (action === 'resign') {
+      accept(await resign(room.id))
+    } else if (Array.isArray(action)) {
+      if (room.current_player_id !== player || state.connection !== 'Conectado' ||
+          !milliseconds(room, player, Date.now() + offset) || invalidMove(room.board_state, ...action)) return
+      try {
+        accept(await sendMove(room.id, action))
+      } catch (error) {
+        if (!['22023', '23505'].includes((error as { code: string }).code)) throw error
+        await sync(room.id)
+        update({ message: 'Jogada indisponível. Confira o tabuleiro.' })
+      }
+    } else {
+      await sync(room.id)
+    }
+  }
+
+  function delay(elapsed: number) {
+    if (failures) return Math.min(10000, 1000 * 2 ** (failures - 1))
+    if (state.screen === 'search') return Math.max(0, 1000 - elapsed)
+    const { room, offset } = state
+    if (state.screen !== 'match' || !room) return null
+    const end = room.turn_deadline ? Date.parse(room.turn_deadline) : countdownEnd(room)
+    return Math.max(100, Math.min(subscribed ? 5000 : 1000, end - Date.now() - offset + 20))
+  }
+
+  async function run() {
+    if (running || stopped) return
+    clearTimeout(timer)
+    if (!navigator.onLine) {
+      update({ connection: 'Desconectado' })
+      return
+    }
+    running = true
+    pending = false
+    const action = command
+    command = undefined
+    const start = Date.now()
+    try {
+      await step(action)
+      failures = 0
+    } catch (error) {
+      failures++
+      if (action === 'cancel') command = action
+      update({
+        connection: failures > 1 || !navigator.onLine ? 'Desconectado' : 'Reconectando...',
+        message: explain(error),
+      })
+    } finally {
+      running = false
+      if (!stopped) {
+        if (state.busy && !command) update({ busy: false })
+        if (!navigator.onLine) update({ connection: 'Desconectado' })
+        else {
+          const ms = pending ? 0 : delay(Date.now() - start)
+          if (ms !== null) timer = window.setTimeout(run, ms)
+        }
+      }
+    }
+  }
+
+  function wake() {
+    pending = true
+    void run()
+  }
+
+  function offline() {
+    disconnect()
+    update({ connection: 'Desconectado' })
+  }
+
+  function resume() {
+    if (document.hidden || !navigator.onLine) return
+    if (state.screen === 'match' || state.connection !== 'Conectado') update({ connection: 'Reconectando...' })
+    wake()
+  }
+
+  window.addEventListener('offline', offline)
+  window.addEventListener('online', resume)
+  window.addEventListener('pageshow', resume)
+  document.addEventListener('visibilitychange', resume)
+  wake()
+  return {
+    dispatch(action: Action) {
+      if (state.busy) return
+      command = action
+      update({ busy: true, message: '' })
+      wake()
+    },
+    stop() {
+      stopped = true
+      disconnect()
+      clearTimeout(timer)
+      window.removeEventListener('offline', offline)
+      window.removeEventListener('online', resume)
+      window.removeEventListener('pageshow', resume)
+      document.removeEventListener('visibilitychange', resume)
+    },
+  }
+}
+
+export function useGame() {
+  const [state, setState] = useState(initial)
+  const [now, setNow] = useState(Date.now)
+  const session = useRef<ReturnType<typeof connect> | null>(null)
+  useEffect(() => {
+    const game = connect(setState)
+    session.current = game
+    const tick = window.setInterval(() => setNow(Date.now()), 100)
+    return () => {
+      clearInterval(tick)
+      game.stop()
+    }
+  }, [])
+  return { ...state, now: now + state.offset, dispatch: (action: Action) => session.current?.dispatch(action) }
+}
