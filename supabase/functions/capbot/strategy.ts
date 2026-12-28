@@ -1,0 +1,72 @@
+import { HEIGHT, WIDTH, invalidMove, play, pointId, points } from '../../../src/game/rules.ts'
+import type { Board, Edge } from '../../../src/types/game.ts'
+
+export type Difficulty = 'easy' | 'medium' | 'hard'
+export const version = 'v1'
+
+const lines: Edge[] = []
+for (const p of points) {
+  const [x, y] = p
+  if (x + 1 < WIDTH) lines.push([p, [x + 1, y]])
+  if (y + 1 < HEIGHT) lines.push([p, [x, y + 1]])
+}
+
+// Só há fechamento se as extremidades já estiverem ligadas por outro caminho.
+// Duas linhas possíveis entre os mesmos componentes formam uma ameaça em um lance.
+function options(board: Board) {
+  const groups = points.map(pointId)
+  for (const [a, b] of board.edges) {
+    const left = groups[pointId(a)]
+    const right = groups[pointId(b)]
+    if (left !== right) {
+      for (let i = 0; i < groups.length; i++) if (groups[i] === right) groups[i] = left
+    }
+  }
+  const counts = new Map<number, number>()
+  const moves = []
+  for (const edge of lines) {
+    if (invalidMove(board, ...edge)) continue
+    const a = groups[pointId(edge[0])]
+    const b = groups[pointId(edge[1])]
+    const pair = Math.min(a, b) * points.length + Math.max(a, b)
+    counts.set(pair, (counts.get(pair) ?? 0) + 1)
+    moves.push({ edge, pair, closes: a === b })
+  }
+  return moves.map(m => ({ ...m, risk: counts.get(m.pair)! - 1 }))
+}
+
+function capture(board: Board, edge: Edge) {
+  const next = play(board, ...edge, 'capbot').board
+  const size = next.regions[board.regions.length]?.cells.length ?? 0
+  return { next, size }
+}
+
+export function chooseMove(board: Board, level: Difficulty, random = Math.random): Edge | null {
+  const moves = options(board)
+  if (!moves.length) return null
+  const pick = <T>(list: T[]) => list[Math.floor(random() * list.length)]
+  if (level === 'easy' && random() < 0.75) return pick(moves).edge
+
+  const captures = moves.filter(m => m.closes).map(({ edge }) => {
+    const { size, next } = capture(board, edge)
+    let largest = size
+    let total = size
+    if (level === 'hard') {
+      // Uma captura mantém a vez. Compare também a melhor continuação.
+      for (const follow of options(next)) {
+        if (!follow.closes) continue
+        const extra = capture(next, follow.edge).size
+        largest = Math.max(largest, extra)
+        total = Math.max(total, size + extra)
+      }
+    }
+    return { edge, value: largest * 100 + total }
+  })
+  if (captures.length) {
+    const best = Math.max(...captures.map(m => m.value))
+    return pick(captures.filter(m => m.value === best)).edge
+  }
+  if (level === 'easy' || (level === 'medium' && random() < 0.15)) return pick(moves).edge
+  const min = Math.min(...moves.map(m => m.risk))
+  return pick(moves.filter(m => m.risk === min)).edge
+}

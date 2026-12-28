@@ -9,6 +9,7 @@ Online 2D multiplayer territory capture game ("jogo dos pontinhos") on a **7×9*
 - Show a visible connection and reconnection status indicator
 - Dark-mode responsive interface (mobile-first and desktop)
 - Server-processed matchmaking queue (1-second interval)
+- [CapBot](#capbot) opcional após 3 segundos sem oponente, com desempenho por nível e versão
 - Server-tracked chess-clock timer with 120 seconds per player and automatic timeout loss
 
 ## Game Rules
@@ -49,7 +50,7 @@ Durante a partida, a interface exibe um indicador com os estados **Conectado**, 
 
 1. Crie um projeto Supabase e habilite o acesso anônimo conforme descrito acima.
 2. **Banco novo** — execute [supabase/schema.sql](supabase/schema.sql) uma vez no SQL Editor. O arquivo já inclui todas as alterações das migrações.
-3. **Banco existente** — confira [verify_schema.sql](supabase/verify_schema.sql) no SQL Editor. Aplique as migrações pendentes de [supabase/migrations](supabase/migrations) em ordem. Se já aplicou `live_game` e as únicas pendências forem `open_cells(jsonb)`, permissões de `resign_room(uuid)` e a restrição de `rooms.end_reason`, execute apenas [20261226120000_repair_live_game.sql](supabase/migrations/20261226120000_repair_live_game.sql). Repita o diagnóstico. Evite executar o esquema inicial em um banco existente.
+3. **Banco existente** — confira [verify_schema.sql](supabase/verify_schema.sql) no SQL Editor. Aplique as migrações pendentes de [supabase/migrations](supabase/migrations) em ordem. Se já aplicou `two_minute_clock`, aplique [CapBot](supabase/migrations/20261228120000_capbot.sql) e depois [espera de 3 segundos](supabase/migrations/20261228123000_capbot_wait.sql). Se o CapBot já estiver instalado, aplique somente a migração de espera. Repita o diagnóstico. Evite executar o esquema inicial em um banco existente.
 4. Confira se a tabela `public.rooms` está na publicação `supabase_realtime`. O SQL adiciona a tabela quando a publicação existe. Mantenha a RLS ativada.
 5. Copie a URL do projeto e a chave **publishable** do painel. Os valores prefixados com `VITE_` são públicos no navegador. Nunca use uma chave secreta ou `service_role`.
 
@@ -78,6 +79,44 @@ Inicie com `npm run dev` e abra o endereço exibido pelo Vite, normalmente `http
 - Toque em dois pontos vizinhos, arraste ou use Tab e Enter. Esc cancela a seleção. A primeira coordenada do banco aparece na horizontal, a segunda na vertical. A grade tem 7 × 9 pontos e 48 células.
 - A última linha de um contorno define o dono da área. O motor conta as células que perderam acesso ao exterior nessa jogada. Cada captura vale uma região. O placar compara a maior captura e depois a soma. O preenchimento de todas as células encerra a partida por pontuação.
 - **Sair e desistir** encerra a partida imediatamente. Fechar a aba preserva o prazo. Para recuperar a sala, use o mesmo perfil e endereço sem apagar os dados do site.
+
+### CapBot
+
+O pareamento prioriza pessoas. Após 3 segundos de espera ativa, a próxima consulta da fila pode criar uma sala com um oponente virtual. O humano começa, os dois recebem 120 segundos e o placar mantém “Adversário”. O PostgreSQL gera uma identidade interna por sala, sem criar conta no Auth. A dificuldade e a versão ficam no esquema privado `capbot`. Mantenha esse esquema fora dos esquemas expostos pela API.
+
+#### Publicar e ativar
+
+O banco inicia com o recurso desligado para preservar as partidas entre pessoas até a função estar disponível. O deploy do GitHub Pages publica apenas o frontend.
+
+1. Prepare o banco conforme as instruções acima. No painel do Supabase, gere e guarde um valor aleatório de pelo menos 32 caracteres, por exemplo com um gerenciador de senhas. Cadastre o mesmo valor em **Edge Functions → Secrets** como `CAPBOT_SECRET` e no **Vault** como `capbot_secret`. No Vault, cadastre também `capbot_url` com o valor `https://SEU_PROJECT_REF.supabase.co/functions/v1/capbot`, substituindo o identificador pelo do projeto. Nunca coloque esses segredos no React, no Git ou em variáveis `VITE_*`.
+2. Com a CLI do Supabase autenticada, execute na raiz do repositório `supabase functions deploy capbot --project-ref SEU_PROJECT_REF`. O [config.toml](supabase/config.toml) desativa a verificação JWT somente para essa função. O [worker](supabase/functions/capbot/worker.ts) exige o segredo do Vault no cabeçalho `x-capbot-secret` antes de processar o corpo. A função usa as variáveis hospedadas `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` para enviar a jogada à RPC restrita.
+3. Execute [activate_capbot.sql](supabase/activate_capbot.sql) no SQL Editor. O script verifica os nomes e o formato dos segredos, habilita `pg_net` e `pg_cron`, agenda a recuperação e libera novas salas. Confira a primeira partida e os logs da função para validar a URL e o segredo de ponta a ponta.
+4. Em uma sessão isolada, aguarde 3 segundos na fila e mais 3 segundos de contagem regressiva. Faça uma ligação. O adversário deve responder após o processamento e uma espera de 0,8 a 1,8 segundo. Recarregue a página, termine a partida e confira o histórico abaixo.
+
+O banco aciona a função após cada lance que deixa o bot na vez, inclusive depois de uma captura. Cada lance consome uma chamada, além de possíveis retentativas. O Cron verifica as salas a cada 10 segundos no banco, registra tempos esgotados e reenvia pedidos pendentes há pelo menos 8 segundos. As jogadas continuam com a aba fechada. O servidor bloqueia a sala e confere turno, versão, número de linhas e prazo antes de aceitar uma resposta. Uma entrega duplicada não concede outra jogada.
+
+#### Configurar e analisar
+
+Execute no SQL Editor com acesso administrativo. As mudanças afetam novas partidas. Desligar o pareamento com o CapBot mantém a recuperação das salas já criadas.
+
+```sql
+select * from capbot.settings;
+update capbot.settings set difficulty = 'medium', wait_seconds = 3;
+-- Para interromper novas partidas contra o bot, use a linha abaixo.
+-- update capbot.settings set enabled = false;
+```
+
+| Nível | Decisão |
+|---|---|
+| `easy` | Escolhe ao acaso em 75% dos turnos. Nos demais, aproveita capturas disponíveis. |
+| `medium` | Prioriza a maior captura e evita facilitar a resposta adversária. Sem captura, escolhe ao acaso em 15% dos turnos. |
+| `hard` | Avalia outra captura na mesma sequência e minimiza as oportunidades de resposta quando passa a vez. |
+
+A [estratégia](supabase/functions/capbot/strategy.ts) compartilha as regras TypeScript com o jogo. Ao trocar o algoritmo, atualize o identificador de versão na função e o padrão de `capbot.games.strategy` em uma migração. Preserve o suporte às versões ainda em jogo ou suspenda novos pareamentos e aguarde o fim das salas antigas antes de publicar.
+
+Abra [capbot_report.sql](supabase/capbot_report.sql) para ver o resumo histórico, o recorte dos últimos 30 dias por motivo e as últimas 100 partidas. Para uma consulta rápida, execute `select * from capbot.performance;`. Os dados são calculados sobre salas finalizadas, sem duplicar os resultados. Partidas entre pessoas ficam de fora.
+
+Para comparar a inteligência dos níveis, veja **board_win_pct** junto com **completed_boards**. Esse percentual inclui empates no denominador e exclui desistências e tempos esgotados. Fica vazio enquanto nenhum tabuleiro tiver sido concluído. **bot_win_pct** inclui todos os motivos. Em `capbot.results`, use `room_id` para consultar os lances em `public.moves` na ordem de `move_number`. O humano sempre inicia, portanto compare os resultados levando em conta a ordem de jogo.
 
 ### Verificar
 

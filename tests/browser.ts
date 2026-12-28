@@ -103,7 +103,7 @@ try {
   await a.locator('.countdown').waitFor()
   await a.context().setOffline(true)
   await a.getByText(/Desconectado/).waitFor()
-  await db.exec("update rooms set created_at = now() - interval '65 seconds' where status = 'countdown'")
+  await db.exec("update rooms set created_at = now() - interval '125 seconds' where status = 'countdown'")
   await a.context().setOffline(false)
   await a.getByText('Tempo esgotado').waitFor()
   await a.getByText('Adversário venceu').waitFor()

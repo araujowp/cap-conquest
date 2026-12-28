@@ -1,5 +1,12 @@
 # Changelog
 
+
+## [2.0.0] - 2026-12-27
+
+### Adicionado
+ - capBot para o usuario não ficar muito tempo na fila.
+ - log em banco para resultado de partidas contra o capbot.
+
 ## [1.1.0] - 2026-12-27
 
 ### Alterado

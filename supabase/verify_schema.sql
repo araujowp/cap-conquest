@@ -1,5 +1,5 @@
 -- Cap-Conquest | Diagnóstico somente de leitura. Execute inteiro no SQL Editor.
--- Compara a estrutura com schema.sql após a migração 20261226113000_live_game.
+-- Compara a estrutura com schema.sql após a migração 20261228120000_capbot.
 -- As linhas REVISAR aparecem primeiro. Não consulta dados das partidas.
 with tabelas(nome, politica) as (
   values
@@ -27,14 +27,15 @@ with tabelas(nome, politica) as (
     ('moves','timestamptz','created_at')
 ), funcoes(assinatura, acessivel, trecho) as (
   values
-    ('join_matchmaking()',true,'pg_advisory_xact_lock'),
+    ('join_matchmaking()',true,'capbot.try_match'),
     ('cancel_matchmaking()',true,'pg_advisory_xact_lock'),
     ('keep_matchmaking_alive()',true,'last_seen_at'),
-    ('claim_timeout(uuid)',true,'v_room.created_at'),
+    ('claim_timeout(uuid)',true,'capbot.advance_clock'),
     ('start_room(uuid)',true,'public.claim_timeout'),
     ('sync_room(uuid)',true,'server_now'),
     ('resign_room(uuid)',true,'public.claim_timeout'),
-    ('submit_move(uuid,jsonb,jsonb)',true,'edgeOwners'),
+    ('submit_move(uuid,jsonb,jsonb)',true,'capbot.apply_move'),
+    ('submit_capbot_move(uuid,integer,jsonb,jsonb,text)',false,'p_move_count'),
     ('process_matchmaking()',false,'skip locked'),
     ('open_cells(jsonb)',false,'reachable')
 ), rotinas as (
@@ -108,6 +109,13 @@ with tabelas(nome, politica) as (
   from objetos
   union all
   select 'Função', assinatura, oid is not null from rotinas
+  union all
+  select 'CapBot', nome, to_regclass('capbot.' || nome) is not null
+  from (values ('settings'),('participants'),('games'),('results'),('performance')) b(nome)
+  union all
+  select 'CapBot', 'acesso restrito', not has_schema_privilege('authenticated', oid, 'usage')
+    and not has_schema_privilege('anon', oid, 'usage')
+  from pg_namespace where nspname = 'capbot'
   union all
   -- Indícios da versão esperada. Não compara o corpo inteiro das funções.
   select 'Trecho esperado na função', assinatura || ' — ' || trecho,

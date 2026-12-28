@@ -1,0 +1,5 @@
+project_id = "cap-conquest"
+
+[functions.capbot]
+# Chamado somente pelo banco. O handler valida o segredo compartilhado com o Vault.
+verify_jwt = false
