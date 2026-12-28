@@ -10,8 +10,8 @@ export function Match({ room, player, now, busy, connected, onMove, onResign }: 
 }) {
   const starting = room.status === 'countdown'
   const turn = room.current_player_id ?? room.player_one_id
-  const color = turn === room.player_one_id ? 'blue' : 'pink'
   const mine = turn === player
+  const color = mine ? 'blue' : 'pink'
   const left = milliseconds(room, turn, now)
   const countdown = Math.max(0, Math.ceil((countdownEnd(room) - now) / 1000))
   return (
@@ -21,7 +21,7 @@ export function Match({ room, player, now, busy, connected, onMove, onResign }: 
       </h2>
       <Scoreboard room={room} player={player} now={now} />
       <div className="playfield">
-        <GameBoard room={room} disabled={!mine || !connected || busy || !left || starting} onMove={onMove} />
+        <GameBoard room={room} player={player} disabled={!mine || !connected || busy || !left || starting} onMove={onMove} />
         {starting && <div role="status" className="countdown">Começa em<b>{countdown || 'Já!'}</b></div>}
       </div>
       <TurnTimer ms={left} color={color} />

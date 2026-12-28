@@ -8,7 +8,7 @@ export function Scoreboard({ room, player, now }: { room: Room; player: string; 
         const score = i ? room.score_two : room.score_one
         const active = id === room.current_player_id
         return (
-          <div key={id} className={`card ${i ? 'pink' : 'blue'} ${active ? 'active' : ''}`}>
+          <div key={id} className={`card ${id === player ? 'blue' : 'pink'} ${active ? 'active' : ''}`}>
             <strong>{id === player ? 'Você' : 'Adversário'}</strong>
             <time>{formatTime(milliseconds(room, id, now))}</time>
             <span>Maior: {score.largestArea} · Total: {score.totalArea}</span>

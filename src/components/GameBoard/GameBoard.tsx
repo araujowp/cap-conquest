@@ -5,6 +5,7 @@ import { Grid } from './Grid'
 
 type Props = {
   room: Room
+  player?: string
   disabled: boolean
   onMove?: (edge: Edge) => void
 }
@@ -22,9 +23,9 @@ function center(cells: number[]) {
   return all.reduce((best, p) => distance(p) < distance(best) ? p : best)
 }
 
-const Drawing = memo(function Drawing({ room }: { room: Room }) {
+const Drawing = memo(function Drawing({ room, player }: { room: Room; player?: string }) {
   const board = room.board_state
-  const color = (id?: string) => id ? id === room.player_one_id ? 'blue' : 'pink' : ''
+  const color = (id?: string) => id ? id === player ? 'blue' : 'pink' : ''
   const ends = new Map<number, string>()
   board.edges.forEach((edge, i) => edge.forEach(p => ends.set(pointId(p), color(board.edgeOwners?.[i]))))
   const blocked = new Set(board.blockedPoints.map(pointId))
@@ -59,14 +60,14 @@ function locate(e: PointerEvent<HTMLDivElement>): number | null {
   return x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT ? pointId([x, y]) : null
 }
 
-export function GameBoard({ room, disabled, onMove }: Props) {
+export function GameBoard({ room, player, disabled, onMove }: Props) {
   const [selected, select] = useState<number | null>(null)
   const [hover, setHover] = useState<number | null>(null)
   const [error, setError] = useState('')
   const drag = useRef<{ id: number; start: number; previous: number | null; moved: boolean } | null>(null)
   const board = room.board_state
   const blocked = new Set(board.blockedPoints.map(pointId))
-  const color = room.current_player_id === room.player_two_id ? 'pink' : 'blue'
+  const color = room.current_player_id === player ? 'blue' : 'pink'
 
   function reset() {
     drag.current = null
@@ -142,7 +143,7 @@ export function GameBoard({ room, disabled, onMove }: Props) {
       onLostPointerCapture={() => { if (drag.current) reset() }}
       onKeyDown={e => { if (e.key === 'Escape') reset() }}>
       <svg viewBox="-.5 -.5 7 9" preserveAspectRatio="none" aria-hidden="true">
-        <Drawing room={room} />
+        <Drawing room={room} player={player} />
         {!disabled && selected !== null && (
           <g className={preview && invalidMove(board, ...preview) ? 'invalid' : ''}>
             <circle className="origin" cx={points[selected][0]} cy={points[selected][1]} r=".25" />
