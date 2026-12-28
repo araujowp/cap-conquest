@@ -27,7 +27,7 @@ Crie um jogo online 2D de pontinhos (territory capture) para dois jogadores em d
   2. Em caso de empate, desempata pela **área total** conquistada.
   3. Se ambas forem iguais, a partida termina em empate.
 - **Saída voluntária:** Sair de uma partida em andamento é uma desistência. O jogador que sair perde imediatamente, o adversário vence e o resultado registra o motivo **desistência**.
-- **Relógio da partida:** Cada jogador começa com **1 minuto (60 segundos)** de tempo total. Os dois relógios permanecem sempre visíveis, identificados como **Você** e **Adversário**, tanto durante a sua vez quanto durante a vez do oponente. Apenas o relógio do jogador da vez é decrementado, como no xadrez. Quando o relógio chegar a `00:00`, esse jogador perde automaticamente.
+- **Relógio da partida:** Cada jogador começa com **2 minutos (120 segundos)** de tempo total. Os dois relógios permanecem sempre visíveis, identificados como **Você** e **Adversário**, tanto durante a sua vez quanto durante a vez do oponente. Apenas o relógio do jogador da vez é decrementado, como no xadrez. Quando o relógio chegar a `00:00`, esse jogador perde automaticamente.
 
 ## 3. Arquitetura, Matchmaking e Sincronização
 - **Matchmaking:** Fila de espera no Supabase processada a cada **1 segundo**, pareando dois jogadores automaticamente em uma nova sala.

@@ -76,10 +76,10 @@ with tabelas(nome, politica) as (
       and contype = 'c' and pg_get_constraintdef(oid) like '%end_reason%resignation%'
   )
   union all
-  select 'Relógio', a.nome || ' inicia em 60000 ms', exists (
+  select 'Relógio', a.nome || ' inicia em 120000 ms', exists (
     select from pg_attribute c join pg_attrdef d on d.adrelid = c.attrelid and d.adnum = c.attnum
     where c.attrelid = to_regclass('public.rooms') and c.attname = a.nome
-      and pg_get_expr(d.adbin,d.adrelid) = '60000'
+      and pg_get_expr(d.adbin,d.adrelid) = '120000'
   ) from (values ('player_one_time_ms'),('player_two_time_ms')) a(nome)
   union all
   select 'Índice', i.nome, exists (

@@ -23,8 +23,8 @@ create table public.rooms (
   score_two jsonb not null default jsonb_build_object('largestArea', 0, 'totalArea', 0),
   current_player_id uuid references auth.users(id) on delete restrict,
   -- Os relógios são armazenados em milissegundos para evitar perda de precisão.
-  player_one_time_ms bigint not null default 60000 check (player_one_time_ms >= 0),
-  player_two_time_ms bigint not null default 60000 check (player_two_time_ms >= 0),
+  player_one_time_ms bigint not null default 120000 check (player_one_time_ms >= 0),
+  player_two_time_ms bigint not null default 120000 check (player_two_time_ms >= 0),
   turn_started_at timestamptz,
   turn_deadline timestamptz,
   winner_id uuid references auth.users(id) on delete restrict,

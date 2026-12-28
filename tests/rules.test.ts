@@ -53,7 +53,7 @@ test('maior região, total, empate', () => {
 })
 
 test('só o relógio ativo diminui e o último milissegundo ainda aparece', () => {
-  const room = { current_player_id: 'A', player_one_id: 'A', player_one_time_ms: 60000,
+  const room = { current_player_id: 'A', player_one_id: 'A', player_one_time_ms: 120000,
     player_two_time_ms: 42000, turn_deadline: new Date(60000).toISOString() } as Room
   assert.equal(formatTime(milliseconds(room, 'A', 59999)), '00:01')
   assert.equal(formatTime(milliseconds(room, 'A', 90000)), '00:00')

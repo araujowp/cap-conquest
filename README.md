@@ -9,7 +9,7 @@ Online 2D multiplayer territory capture game ("jogo dos pontinhos") on a **7×9*
 - Show a visible connection and reconnection status indicator
 - Dark-mode responsive interface (mobile-first and desktop)
 - Server-processed matchmaking queue (1-second interval)
-- Server-tracked chess-clock timer with 60 seconds per player and automatic timeout loss
+- Server-tracked chess-clock timer with 120 seconds per player and automatic timeout loss
 
 ## Game Rules
 - **Board:** 7×9 rectangular dot grid with generous margins and touch-friendly spacing.
@@ -23,7 +23,7 @@ Online 2D multiplayer territory capture game ("jogo dos pontinhos") on a **7×9*
   3. If both are equal, the match ends in a draw
 - **Voluntary exit:** Leaving an active match is a resignation. The player who leaves loses immediately, the opponent wins, and the result records `resignation` as the reason.
 - **Play again:** The **Play Again** button immediately returns the player to matchmaking and starts a new search with the current anonymous session.
-- **Game Clock:** Each player has 60 seconds. Both clocks are always visible and labeled **You** and **Opponent**. The active player's clock runs continuously through all extra moves, with no pause or bonus time. Only a valid move without a capture switches the clock to the opponent and saves the player's remaining time. Reaching `00:00` ends the game in a loss, even during an extra move or a disconnection.
+- **Game Clock:** Each player has 120 seconds. Both clocks are always visible and labeled **You** and **Opponent**. The active player's clock runs continuously through all extra moves, with no pause or bonus time. Only a valid move without a capture switches the clock to the opponent and saves the player's remaining time. Reaching `00:00` ends the game in a loss, even during an extra move or a disconnection.
 
 ## Tech Stack
 - **Frontend:** React, Vite, TypeScript (strict mode)

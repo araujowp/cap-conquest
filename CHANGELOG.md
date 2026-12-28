@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0] - 2026-12-27
+
+### Alterado
+
+- Aumentado o tempo inicial de cada jogador de 60 para 120 segundos.
+- Atualizada a barra de progresso e a acessibilidade do relógio para o limite de 120 segundos.
+- Atualizados o banco de dados, a documentação e os testes para o novo tempo de partida.
+
 ## [1.0.0] - 2026-12-27
 
 ### Adicionado
@@ -11,7 +19,7 @@
 - Indicadores de conexão, tabuleiro 7 × 9, clique, toque e arraste.
 - Validação de jogadas, captura de regiões e bloqueio de pontos internos.
 - Jogada extra após captura e critério de vitória por maior região.
-- Desistência voluntária e relógios de 60 segundos controlados pelo servidor.
+- Desistência voluntária e relógios de 120 segundos controlados pelo servidor.
 - Timeout durante desconexões e contagem regressiva de três segundos.
 - Sincronização das salas pelo Supabase Realtime.
 - Telas de matchmaking, partida e resultado.
