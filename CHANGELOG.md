@@ -1,0 +1,35 @@
+# Changelog
+
+## [1.0.0] - 2026-12-27
+
+### Adicionado
+
+- Jogo multiplayer online para dois jogadores.
+- Autenticação anônima persistente pelo Supabase Auth.
+- Matchmaking por fila com processamento no servidor.
+- Recuperação automática de partidas após recarregar a página.
+- Indicadores de conexão, tabuleiro 7 × 9, clique, toque e arraste.
+- Validação de jogadas, captura de regiões e bloqueio de pontos internos.
+- Jogada extra após captura e critério de vitória por maior região.
+- Desistência voluntária e relógios de 60 segundos controlados pelo servidor.
+- Timeout durante desconexões e contagem regressiva de três segundos.
+- Sincronização das salas pelo Supabase Realtime.
+- Telas de matchmaking, partida e resultado.
+- Tema escuro responsivo.
+- Configuração de publicação no GitHub Pages e workflow do GitHub Actions.
+
+### Banco de dados
+
+- Tabelas rooms, matchmaking_queue e moves.
+- Índices, RLS e políticas de leitura restritas aos participantes.
+- RPCs para matchmaking, jogadas, timeout, desistência e sincronização.
+- Realtime configurado para atualizações da tabela rooms.
+
+### Testes
+
+- Testes do motor de regras, captura, bloqueio, jogadas extras, relógio e desempate.
+- Testes locais das RPCs com PostgreSQL em memória.
+- Testes de interface com dois jogadores em sessões separadas do Chrome.
+- Testes de recarregamento, recuperação e desconexão.
+- Build de produção validado com TypeScript estrito e Vite.
+
