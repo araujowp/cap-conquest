@@ -33,7 +33,7 @@ test('três níveis completam tabuleiros sem conexões inválidas', () => {
       board = result.board
       if (result.finished) break
     }
-    assert.equal(board.regions.flatMap(r => r.cells).length, 48)
+    assert.equal(board.regions.flatMap(r => r.cells).length, 35)
     assert.equal(chooseMove(board, level), null)
   }
 })
@@ -153,5 +153,5 @@ test('fila, acionamento, repetição, captura, relatório privado e desconexão'
   const stats = (await db.query<any>("select * from capbot.performance where difficulty = 'medium'")).rows[0]
   assert.equal(Number(stats.completed_boards), 1)
   assert.equal(Number(stats.board_win_pct), 100)
-  assert.equal(Number(stats.avg_bot_largest), 48)
+  assert.equal(Number(stats.avg_bot_largest), 35)
 })

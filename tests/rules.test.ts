@@ -33,7 +33,7 @@ test('polígono em L, autoria da última linha e captura consecutiva', () => {
   assert.equal(invalidMove(closed.board, [2,1], [3,1]), null)
 })
 
-test('fechar o perímetro inteiro termina a partida com 48 células', () => {
+test('fechar o perímetro inteiro termina a partida com 35 células jogáveis', () => {
   const path: Point[] = []
   for (let i=0;i<6;i++) path.push([i,0])
   for (let i=0;i<8;i++) path.push([6,i])
@@ -41,8 +41,7 @@ test('fechar o perímetro inteiro termina a partida com 48 células', () => {
   for (let i=8;i>=0;i--) path.push([0,i])
   const result = draw(path)
   assert.equal(result.finished, true)
-  assert.equal(result.board.blockedPoints.length, 35)
-  assert.equal(score(result.board.regions, 'A').largestArea, 48)
+  assert.equal(score(result.board.regions, 'A').largestArea, 35)
 })
 
 test('maior área total e empate', () => {

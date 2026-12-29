@@ -1,0 +1,2 @@
+-- Cap-Conquest 3.0.0: board reduced to 7x7 points.
+-- The canonical schema and game engine define cell 14 as the neutral cell.

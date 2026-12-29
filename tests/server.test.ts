@@ -78,7 +78,7 @@ test('fila, turnos, capturas, prazo e revanche com RPCs do PostgreSQL', async t 
   }
   assert.equal(finalRoom.end_reason, 'score')
   assert.equal(finalRoom.winner_id, a)
-  assert.deepEqual(finalRoom.score_two, { largestArea: 48, totalArea: 48 })
+  assert.deepEqual(finalRoom.score_two, { largestArea: 35, totalArea: 35 })
   assert.equal(finalRoom.turn_deadline, null)
   await db.transaction(async tx => {
     await tx.exec(`set local role authenticated; set local request.jwt.claim.sub = '${stranger}'`)

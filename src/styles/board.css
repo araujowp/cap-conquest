@@ -160,3 +160,5 @@
   .countdown { width: 22cqw; font-size: 2cqw }
   .countdown b { font-size: 6cqw }
 }
+.neutral-cell path { fill: #05070b; stroke: #05070b }
+.neutral-cell text { fill: #6f7785; font-size: .48px; font-weight: 800 }

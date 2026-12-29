@@ -13,7 +13,7 @@ Crie um jogo online 2D de pontinhos (territory capture) para dois jogadores em d
 - **Ambiente:** Use Node.js 22.24.0 para desenvolvimento, scripts e deploy.
 
 ## 2. Regras do Jogo
-- **Tabuleiro:** Grade retangular de pontos **7×9**, com margens generosas e área de toque/clique espaçada para facilitar o uso em celulares.
+- **Tabuleiro:** Grade quadrada de pontos **7×7**, com margens generosas e área de toque/clique espaçada para facilitar o uso em celulares. A célula `(2,2)` da grade de áreas fica permanentemente bloqueada, marcada em preto com um X; as outras 35 áreas permanecem jogáveis.
 - **Conexões:** Apenas linhas horizontais e verticais entre pontos adjacentes (sem diagonais).
 - **Interação para conectar pontos:** Permita selecionar o ponto **A** e depois o ponto **B** com clique ou toque. Permita também iniciar no ponto **A** e arrastar até o ponto **B** usando mouse, toque ou caneta. Ao soltar, envie a conexão se os pontos forem adjacentes e ainda estiverem disponíveis. Destaque visualmente a origem, o destino e a linha em pré-visualização durante o arraste.
 - **Turno do jogador:** Enquanto for a vez do adversário, desabilite seleção, arraste e envio de conexões no cliente. O servidor deve validar `current_player_id` em toda jogada e rejeitar tentativas fora da vez, mesmo que o cliente esteja manipulando a interface.
@@ -45,7 +45,7 @@ Crie um jogo online 2D de pontinhos (territory capture) para dois jogadores em d
 - **Tela de jogo:**
   - **Parte superior:** Placar exibindo os dois jogadores, indicação de quem está na vez, **maior área única** (informativa) e **área total** de cada um.
   - **Status da conexão:** Indicador de reconexão acessível e com bom contraste, sem bloquear o tabuleiro. Durante a reconexão, informe que o relógio continua sendo controlado pelo servidor.
-  - **Centro:** Tabuleiro 7×9 com destaque visual para linhas recém-jogadas, áreas fechadas preenchidas com a cor do dono e pontos internos visualmente bloqueados/desabilitados.
+  - **Centro:** Tabuleiro 7×7 com destaque visual para linhas recém-jogadas, áreas fechadas preenchidas com a cor do dono, a célula neutra marcada com X preto e pontos internos visualmente bloqueados/desabilitados.
   - **Controles do tabuleiro:** A conexão deve funcionar por seleção em duas etapas ou por arraste, com área de toque generosa, suporte a pointer events e feedback claro para conexões inválidas. Durante a vez do adversário, os pontos e as linhas devem aparecer desabilitados e não podem iniciar uma jogada.
   - **Parte inferior:** Barra de progresso do tempo restante do jogador da vez, sincronizada com o servidor. Os dois relógios individuais permanecem sempre visíveis no placar, com os rótulos **Você** e **Adversário**, além do botão **Sair e desistir**.
 - **Tela de fim de partida:** Exibição clara do vencedor (ou empate), motivo (pontuação final, tempo esgotado ou desistência), resumo da maior área única (informativa) e área total, e botão **Jogar novamente**. Ao clicar, o cliente deve iniciar imediatamente uma nova busca no matchmaking usando a mesma sessão anônima.
@@ -55,7 +55,7 @@ Crie um jogo online 2D de pontinhos (territory capture) para dois jogadores em d
 Antes de criar ou alterar uma tela, consulte o layout correspondente em `docs/design/`. Use essas imagens como padrão visual e compare a interface com elas ao revisar o resultado.
 
 - [Tela de espera](docs/design/matchmaking-screen-layout.png) — mantenha os cartões dos jogadores no topo, o indicador circular de busca sobre a grade, o tempo de espera, a dica e o botão de cancelar.
-- [Tela de jogo](docs/design/game-screen-layout.png) — mantenha a indicação da vez e o placar acima do tabuleiro 7×9, as áreas conquistadas com preenchimento translúcido, a barra de tempo e o botão de sair abaixo da grade.
+- [Tela de jogo](docs/design/game-screen-layout.png) — mantenha a indicação da vez e o placar acima do tabuleiro 7×7, as áreas conquistadas com preenchimento translúcido, a barra de tempo e o botão de sair abaixo da grade.
 
 Preserve o fundo azul-escuro, o azul-ciano do jogador 1, o vermelho-rosado do jogador 2, o brilho das linhas e os cantos arredondados. Aplique a mesma linguagem visual às telas sem layout próprio, incluindo o resultado da partida.
 
@@ -63,7 +63,7 @@ Adapte dimensões e espaçamentos ao celular e ao desktop, mantendo a hierarquia
 
 ## 5. Estrutura e Entregáveis
 1. **Banco de dados (`supabase/schema.sql`):** Tabelas (`matchmaking_queue`, `rooms`, `moves`), índices, políticas RLS e funções SQL (RPC) para pareamento, registro seguro de jogadas e verificação de timeout no servidor.
-2. **Motor de regras (`src/game/`):** Módulo desacoplado da UI responsável por validar conexões sem diagonais, detectar qualquer formato fechado no tabuleiro 7×9, identificar e bloquear pontos internos, calcular maior área única e área total e determinar o vencedor exclusivamente pela área total.
+2. **Motor de regras (`src/game/`):** Módulo desacoplado da UI responsável por validar conexões sem diagonais, detectar qualquer formato fechado no tabuleiro 7×7 com uma célula neutra bloqueada, identificar e bloquear pontos internos, calcular maior área única e área total e determinar o vencedor exclusivamente pela área total.
 3. **Camada de serviço (`src/services/`):** Integração com o cliente Supabase, autenticação anônima persistente, recuperação da sala em andamento, polling/processamento da fila a cada 1 segundo, assinatura Realtime da sala e sincronização dos relógios individuais com o servidor.
 4. **Componentes de UI (`src/components/`):** Tela de espera, placar superior, tabuleiro interativo responsivo, barra de progresso inferior e modal/tela de resultado.
 5. **Configuração:** `.env.example` (com `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`), `.editorconfig` (UTF-8 sem BOM) e `README.md` com instruções de setup do Supabase e deploy no GitHub Pages.

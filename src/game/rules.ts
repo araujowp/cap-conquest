@@ -1,9 +1,10 @@
 import type { Board, Edge, Point, Region, Score } from '../types/game.ts'
 
 export const WIDTH = 7
-export const HEIGHT = 9
+export const HEIGHT = 7
 const stride = HEIGHT - 1
 const area = (WIDTH - 1) * stride
+export const BLOCKED_CELLS = [2 * stride + 2]
 export const pointAt = (id: number): Point => [Math.floor(id / HEIGHT), id % HEIGHT]
 export const pointId = ([x, y]: Point) => x * HEIGHT + y
 export const points = Array.from({ length: WIDTH * HEIGHT }, (_, i) => pointAt(i))
@@ -46,10 +47,11 @@ function openCells(edges: Edge[]) {
   const walls = new Set(edges.map(([a, b]) => key(a, b)))
   const exterior = -1
   const graph = new Map<number, number[]>()
-  for (let i = exterior; i < area; i++) graph.set(i, [])
+  for (let i = exterior; i < area; i++) if (!BLOCKED_CELLS.includes(i)) graph.set(i, [])
   function passage(i: number, next: number, a: Point, b: Point) {
     if (walls.has(key(a, b))) return
-    graph.get(i)!.push(next)
+    if (next !== -1 && BLOCKED_CELLS.includes(next)) return
+    graph.get(i)?.push(next)
     if (next === exterior) graph.get(exterior)!.push(i)
   }
   for (let i = 0; i < area; i++) {

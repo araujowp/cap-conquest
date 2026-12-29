@@ -1,6 +1,6 @@
 # cap-conquest
 
-Online 2D multiplayer territory capture game ("jogo dos pontinhos") on a **7×9** dot grid, built with React, Vite, TypeScript, and Supabase.
+Online 2D multiplayer territory capture game ("jogo dos pontinhos") on a **7×7** dot grid, with 35 playable cells and one neutral central cell, built with React, Vite, TypeScript, and Supabase.
 
 ## Features
 - Real-time 2-player online matches across separate devices
@@ -13,7 +13,7 @@ Online 2D multiplayer territory capture game ("jogo dos pontinhos") on a **7×9*
 - Server-tracked chess-clock timer with 120 seconds per player and automatic timeout loss
 
 ## Game Rules
-- **Board:** 7×9 rectangular dot grid with generous margins and touch-friendly spacing.
+- **Board:** 7×7 dot grid with generous margins and touch-friendly spacing; one central cell is permanently marked with a black X and is not playable.
 - **Connections:** Horizontal and vertical lines between adjacent dots only (no diagonals).
 - **Connecting points:** Players can click or tap point A and then point B, or drag from A to B with a mouse, touch screen, or pen. The client previews the connection and the server validates adjacency, direction, turn ownership, and availability.
 - **Turn ownership:** The board is non-interactive during the opponent's turn. The server also rejects every move unless the authenticated player matches `current_player_id`.
@@ -75,7 +75,7 @@ Inicie com `npm run dev` e abra o endereço exibido pelo Vite, normalmente `http
 
 - A fila é consultada a cada segundo. A RPC `join_matchmaking` atualiza a presença e processa o pareamento. Entradas sem sinal por mais de 15 segundos ficam fora do pareamento.
 - O servidor inicia o primeiro relógio em `created_at + 3 segundos`. A RPC `sync_room` devolve a hora do servidor e a sala, aplicando transições vencidas mesmo se ambos estavam offline. O evento Realtime dispara nova leitura. Há também consultas no vencimento dos prazos e uma verificação periódica de segurança.
-- Toque em dois pontos vizinhos, arraste ou use Tab e Enter. Esc cancela a seleção. A primeira coordenada do banco aparece na horizontal, a segunda na vertical. A grade tem 7 × 9 pontos e 48 células.
+- Toque em dois pontos vizinhos, arraste ou use Tab e Enter. Esc cancela a seleção. A primeira coordenada do banco aparece na horizontal, a segunda na vertical. A grade tem 7 × 7 pontos, 36 células e 35 células jogáveis.
 - A última linha de um contorno define o dono da área. O motor conta as células que perderam acesso ao exterior nessa jogada. Cada captura vale uma região. O placar compara a maior captura e depois a soma. O preenchimento de todas as células encerra a partida por pontuação.
 - **Sair e desistir** encerra a partida imediatamente. Fechar a aba preserva o prazo. Para recuperar a sala, use o mesmo perfil e endereço sem apagar os dados do site.
 

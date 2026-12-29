@@ -13,7 +13,7 @@ create table public.rooms (
   status public.room_status not null default 'countdown',
   board_state jsonb not null default jsonb_build_object(
     'rows', 7,
-    'columns', 9,
+    'columns', 7,
     'edges', '[]'::jsonb,
     'blockedPoints', '[]'::jsonb,
     'regions', '[]'::jsonb
@@ -426,31 +426,31 @@ begin
 end;
 $$;
 
--- Células (linha * 8 + coluna) alcançáveis do exterior sem cruzar linhas.
--- Cada célula do tabuleiro 6 x 8 tem quatro possíveis passagens.
+-- Células (linha * 6 + coluna) alcançáveis do exterior sem cruzar linhas.
+-- A célula 14 do tabuleiro 6 x 6 é uma área neutra permanente.
 create or replace function public.open_cells(p_edges jsonb)
 returns integer[]
 language sql immutable
 set search_path = pg_catalog
 as $$
   with recursive passages as (
-    select r * 8 + c as cell, side.neighbor
+    select r * 6 + c as cell, side.neighbor
     from generate_series(0, 5) as rows_(r)
-    cross join generate_series(0, 7) as cols_(c)
+    cross join generate_series(0, 5) as cols_(c)
     cross join lateral (values
-      (case when r > 0 then (r-1)*8+c end, r,c,r,c+1),
-      (case when r < 5 then (r+1)*8+c end, r+1,c,r+1,c+1),
-      (case when c > 0 then r*8+c-1 end, r,c,r+1,c),
-      (case when c < 7 then r*8+c+1 end, r,c+1,r+1,c+1)
+      (case when r > 0 then (r-1)*6+c end, r,c,r,c+1),
+      (case when r < 5 then (r+1)*6+c end, r+1,c,r+1,c+1),
+      (case when c > 0 then r*6+c-1 end, r,c,r+1,c),
+      (case when c < 5 then r*6+c+1 end, r,c+1,r+1,c+1)
     ) as side(neighbor,r1,c1,r2,c2)
     where not exists (
       select 1 from jsonb_array_elements(p_edges) as drawn(edge)
       where edge = to_jsonb(array[[r1,c1],[r2,c2]])
     )
   ), reachable(cell) as (
-    select cell from passages where neighbor is null
+    select cell from passages where neighbor is null and cell <> 14
     union
-    select p.cell from passages p join reachable a on p.neighbor = a.cell
+    select p.cell from passages p join reachable a on p.neighbor = a.cell where p.cell <> 14
   )
   select array(select cell from reachable order by cell);
 $$;

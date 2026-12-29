@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState, type PointerEvent } from 'react'
-import { cellAt, HEIGHT, invalidMove, pointAt, pointId, points, WIDTH } from '../../game/rules'
+import { BLOCKED_CELLS, cellAt, HEIGHT, invalidMove, pointAt, pointId, points, WIDTH } from '../../game/rules'
 import type { Edge, Point, Room } from '../../types/game'
 import { Grid } from './Grid'
 
@@ -39,6 +39,10 @@ const Drawing = memo(function Drawing({ room, player }: { room: Room; player?: s
             <text x={x + .5} y={y + .65} textAnchor="middle">{cells.length}</text>
           </g>
         )
+      })}
+      {BLOCKED_CELLS.map(cell => {
+        const [x, y] = cellAt(cell)
+        return <g key={cell} className="neutral-cell"><path d={`M${x} ${y}h1v1h-1Z`} /><text x={x + .5} y={y + .65} textAnchor="middle">✕</text></g>
       })}
       <Grid />
       {board.edges.map((edge, i) =>
@@ -138,11 +142,11 @@ export function GameBoard({ room, player, disabled, onMove }: Props) {
     [pointAt(selected), pointAt(hover)] : null
   return (
     <div className={'board ' + color + (disabled ? ' disabled' : '')} role="group"
-      aria-label="Tabuleiro de 7 por 9 pontos" aria-disabled={disabled}
+      aria-label="Tabuleiro de 7 por 7 pontos" aria-disabled={disabled}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={reset}
       onLostPointerCapture={() => { if (drag.current) reset() }}
       onKeyDown={e => { if (e.key === 'Escape') reset() }}>
-      <svg viewBox="-.5 -.5 7 9" preserveAspectRatio="none" aria-hidden="true">
+      <svg viewBox="-.5 -.5 7 7" preserveAspectRatio="none" aria-hidden="true">
         <Drawing room={room} player={player} />
         {!disabled && selected !== null && (
           <g className={preview && invalidMove(board, ...preview) ? 'invalid' : ''}>
