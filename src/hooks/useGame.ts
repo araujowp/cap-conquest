@@ -3,6 +3,7 @@ import { identify } from '../services/supabase'
 import { explain, findOpponent, leaveQueue, resign, sendMove, synchronize, watchRoom } from '../services/matches'
 import { countdownEnd, milliseconds } from '../game/clock'
 import { invalidMove } from '../game/rules'
+import { playTurnSound } from '../services/turnSound'
 import type { Connection, Edge, Room } from '../types/game'
 
 interface State {
@@ -228,6 +229,7 @@ function connect(render: (state: State) => void) {
 export function useGame() {
   const [state, setState] = useState(initial)
   const [now, setNow] = useState(Date.now)
+  const lastTurn = useRef<string | null>(null)
   const session = useRef<ReturnType<typeof connect> | null>(null)
   useEffect(() => {
     const game = connect(setState)
@@ -238,5 +240,14 @@ export function useGame() {
       game.stop()
     }
   }, [])
+  useEffect(() => {
+    const room = state.room
+    if (state.screen !== 'match' || !room || room.status !== 'active' || room.current_player_id !== state.player) return
+    const turn = `${room.id}:${room.current_player_id}:${room.turn_started_at ?? ''}`
+    if (lastTurn.current !== turn) {
+      lastTurn.current = turn
+      playTurnSound()
+    }
+  }, [state.screen, state.room, state.player])
   return { ...state, now: now + state.offset, dispatch: (action: Action) => session.current?.dispatch(action) }
 }

@@ -8,6 +8,7 @@
 - O vencedor agora é definido exclusivamente pela maior área total conquistada.
 - Áreas totais iguais resultam em empate; a maior área única permanece apenas como indicador informativo.
 - O tabuleiro passou de 7×9 para 7×7 pontos, com uma célula neutra central marcada com X preto e 35 áreas jogáveis.
+- Adicionado beep curto quando o jogador recebe um novo turno, inclusive no início da partida, sem beep em capturas extras.
 
 
 ## [2.0.0] - 2026-12-27
