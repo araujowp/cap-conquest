@@ -40,15 +40,20 @@ const Drawing = memo(function Drawing({ room, player }: { room: Room; player?: s
           </g>
         )
       })}
-      {BLOCKED_CELLS.map(cell => {
-        const [x, y] = cellAt(cell)
-        return <g key={cell} className="neutral-cell"><path d={`M${x} ${y}h1v1h-1Z`} /><text x={x + .5} y={y + .65} textAnchor="middle">✕</text></g>
-      })}
       <Grid />
       {board.edges.map((edge, i) =>
         <line key={i} {...coords(edge)} className={'edge ' + color(board.edgeOwners?.[i]) +
           (i === board.edges.length - 1 ? ' latest' : '')} />
       )}
+      {BLOCKED_CELLS.map(cell => {
+        const [x, y] = cellAt(cell)
+        return (
+          <g key={cell} transform={`translate(${x} ${y})`} strokeWidth=".06">
+            <rect x=".03" y=".03" width=".94" height=".94" fill="#05070b" stroke="white" />
+            <path d="M.32 .32L.68 .68M.68 .32L.32 .68" stroke="#b0bed2" strokeLinecap="round" />
+          </g>
+        )
+      })}
       {points.map(([x, y], i) => blocked.has(i) ?
         <path className="locked" key={i} d={`M${x-.065} ${y-.065}l.13 .13m0 -.13l-.13 .13`} /> :
         <circle key={i} cx={x} cy={y} r={ends.has(i) ? .132 : .101} className={'dot ' + (ends.get(i) ?? '')} />
@@ -142,7 +147,7 @@ export function GameBoard({ room, player, disabled, onMove }: Props) {
     [pointAt(selected), pointAt(hover)] : null
   return (
     <div className={'board ' + color + (disabled ? ' disabled' : '')} role="group"
-      aria-label="Tabuleiro de 7 por 7 pontos" aria-disabled={disabled}
+      aria-label="Tabuleiro de 7 por 7 pontos. As bordas brancas da célula com X já estão ocupadas." aria-disabled={disabled}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={reset}
       onLostPointerCapture={() => { if (drag.current) reset() }}
       onKeyDown={e => { if (e.key === 'Escape') reset() }}>

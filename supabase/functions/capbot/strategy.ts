@@ -1,4 +1,4 @@
-import { HEIGHT, WIDTH, invalidMove, play, pointId, points } from '../../../src/game/rules.ts'
+import { BLOCKED_CELLS, cellAt, HEIGHT, WIDTH, invalidMove, play, pointId, points } from '../../../src/game/rules.ts'
 import type { Board, Edge } from '../../../src/types/game.ts'
 
 export type Difficulty = 'easy' | 'medium' | 'hard'
@@ -15,6 +15,14 @@ for (const p of points) {
 // Duas linhas possíveis entre os mesmos componentes formam uma ameaça em um lance.
 function options(board: Board) {
   const groups = points.map(pointId)
+  // As bordas neutras ligam os quatro cantos sem consumir jogadas.
+  for (const cell of BLOCKED_CELLS) {
+    const [x, y] = cellAt(cell)
+    const root = pointId([x, y])
+    groups[pointId([x + 1, y])] = root
+    groups[pointId([x, y + 1])] = root
+    groups[pointId([x + 1, y + 1])] = root
+  }
   for (const [a, b] of board.edges) {
     const left = groups[pointId(a)]
     const right = groups[pointId(b)]

@@ -13,7 +13,7 @@ Online 2D multiplayer territory capture game ("jogo dos pontinhos") on a **7×7*
 - Server-tracked chess-clock timer with 120 seconds per player and automatic timeout loss
 
 ## Game Rules
-- **Board:** 7×7 dot grid with generous margins and touch-friendly spacing; one central cell is permanently marked with a black X and is not playable.
+- **Board:** 7×7 dot grid with 35 playable cells. The black cell marked with an X has four fixed white edges. These edges help close adjacent areas without counting as moves. The corner dots remain available for outward connections.
 - **Connections:** Horizontal and vertical lines between adjacent dots only (no diagonals).
 - **Connecting points:** Players can click or tap point A and then point B, or drag from A to B with a mouse, touch screen, or pen. The client previews the connection and the server validates adjacency, direction, turn ownership, and availability.
 - **Turn ownership:** The board is non-interactive during the opponent's turn. The server also rejects every move unless the authenticated player matches `current_player_id`.

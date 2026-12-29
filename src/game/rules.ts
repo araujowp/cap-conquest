@@ -34,6 +34,9 @@ export function invalidMove(board: Board, a: Point, b: Point): string | null {
   const x = Math.min(a[0], b[0])
   const y = Math.min(a[1], b[1])
   const other = a[0] === b[0] ? cell(x - 1, y) : cell(x, y - 1)
+  if (BLOCKED_CELLS.includes(other) || BLOCKED_CELLS.includes(cell(x, y))) {
+    return 'A borda branca da célula neutra já está ocupada.'
+  }
   const taken = new Set(board.regions.flatMap(r => r.cells))
   if (board.blockedPoints.some(p => pointId(p) === pointId(a) || pointId(p) === pointId(b)) ||
       [other, cell(x, y)].every(id => id === -1 || taken.has(id))) {

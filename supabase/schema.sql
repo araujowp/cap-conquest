@@ -551,6 +551,12 @@ begin
     raise exception using errcode = '23505', message = 'Connection already exists';
   end if;
 
+  -- Os quatro lados da célula neutra (2,2) já estão ocupados.
+  if v_from_r between 2 and 3 and v_to_r between 2 and 3
+     and v_from_c between 2 and 3 and v_to_c between 2 and 3 then
+    raise exception using errcode = '22023', message = 'Neutral border is occupied';
+  end if;
+
   -- Uma linha interna não encosta em nenhuma célula aberta.
   v_before := public.open_cells(v_edges);
   if not (v_before && case when v_from_r = v_to_r then
@@ -866,7 +872,7 @@ revoke all on match_stats.match_history from public, anon, authenticated;
 
 -- A versão é definida na criação da sala. Não atribuir a versão atual a salas antigas.
 alter table public.rooms add column game_version text;
-alter table public.rooms alter column game_version set default '3.0.0';
+alter table public.rooms alter column game_version set default '3.0.1';
 
 -- A mesma consulta serve para importar o histórico e registrar uma nova partida.
 create view match_stats.finished_matches as

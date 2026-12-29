@@ -18,6 +18,18 @@ test('rejeita diagonais, saltos, pontos externos e conexões invertidas já feit
   assert.equal(invalidMove(board, [6,6], [5,6]), null)
 })
 
+test('bordas neutras são fixas e fecham a célula vizinha sem pontuar o X', () => {
+  const corners: Point[] = [[2,2],[3,2],[3,3],[2,3],[2,2]]
+  for (let i = 1; i < corners.length; i++) {
+    assert.match(invalidMove(emptyBoard(), corners[i-1], corners[i]) ?? '', /borda branca/)
+    assert.match(invalidMove(emptyBoard(), corners[i], corners[i-1]) ?? '', /borda branca/)
+  }
+  const { board, extraTurn } = draw([[2,2],[2,1],[3,1],[3,2]])
+  assert.deepEqual(board.regions, [{ playerId: 'A', cells: [13] }])
+  assert.equal(board.edges.length, 3)
+  assert.equal(extraTurn, true)
+})
+
 test('polígono em L, autoria da última linha e captura consecutiva', () => {
   const { board, extraTurn } = draw([[0,0],[1,0],[2,0],[2,1],[1,1],[1,2],[0,2],[0,1],[0,0]])
   assert.equal(extraTurn, true)

@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.0.1] - 2026-12-29
+
+### Corrigido
+
+- O fundo preto da célula neutra agora fica entre os quatro pontos. 
+As bordas brancas indicam os lados já ocupados, sem cobrir áreas vizinhas. 
+Os cantos continuam disponíveis para conexões externas.
+
 
 ## [3.0.0] - 2026-12-29
 
