@@ -3,6 +3,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      baseline_v2:
+        description: 'Registrar as 8 migrations anteriores à v3 como aplicadas e apenas simular a v3'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -45,7 +50,7 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: latest
-      - name: Conferir migrations pendentes do Supabase
+      - name: Vincular projeto do Supabase
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
@@ -53,13 +58,47 @@ jobs:
         run: |
           test -n "$SUPABASE_ACCESS_TOKEN" && test -n "$SUPABASE_DB_PASSWORD" && test -n "$SUPABASE_PROJECT_ID" || exit 1
           supabase link --project-ref "$SUPABASE_PROJECT_ID"
+      - name: Sincronizar histórico até a versão 2
+        if: github.event_name == 'workflow_dispatch' && inputs.baseline_v2
+        shell: bash
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+          PROJECT_URL: ${{ vars.VITE_SUPABASE_URL }}
+        run: |
+          if [[ "${PROJECT_URL%/}" != "https://$SUPABASE_PROJECT_ID.supabase.co" ]]; then
+            echo "::error::O projeto de destino não corresponde à URL do jogo."
+            exit 1
+          fi
+          versions=(20261226093000 20261226100000 20261226103000 20261226113000
+                    20261226120000 20261227100000 20261228120000 20261228123000)
+          plan=$(supabase db push --remote --dry-run --password "$SUPABASE_DB_PASSWORD" 2>&1) || {
+            printf '%s\n' "$plan"
+            exit 1
+          }
+          printf '%s\n' "$plan"
+          for version in "${versions[@]}"; do
+            if [[ "$plan" != *"${version}_"* ]]; then
+              echo "::error::A lista de pendências mudou. Confira o histórico antes de prosseguir."
+              exit 1
+            fi
+          done
+          supabase migration repair --remote --password "$SUPABASE_DB_PASSWORD" \
+            --status applied --yes "${versions[@]}"
+      - name: Conferir migrations pendentes do Supabase
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+        run: |
           supabase db push --remote --dry-run --password "$SUPABASE_DB_PASSWORD"
       - name: Simulação concluída sem publicar
-        if: vars.SUPABASE_DEPLOY_ENABLED != 'true'
+        if: inputs.baseline_v2 || vars.SUPABASE_DEPLOY_ENABLED != 'true'
         run: echo "Confira as migrations antes de ativar SUPABASE_DEPLOY_ENABLED em production." >> "$GITHUB_STEP_SUMMARY"
       - name: Aplicar migrations e publicar CapBot
         id: publish
-        if: vars.SUPABASE_DEPLOY_ENABLED == 'true'
+        if: ${{ !inputs.baseline_v2 && vars.SUPABASE_DEPLOY_ENABLED == 'true' }}
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
