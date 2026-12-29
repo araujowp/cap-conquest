@@ -3,6 +3,10 @@
 
 ## [3.0.0] - 2026-12-29
 
+### Adicionado
+
+- adicionando log de partidas
+
 ### Alterado
 
 - O vencedor agora é definido exclusivamente pela maior área total conquistada.

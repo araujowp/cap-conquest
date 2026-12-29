@@ -112,6 +112,12 @@ test('fila, acionamento, repetição, captura, relatório privado e desconexão'
   assert.equal(captured.current_player_id, captured.player_two_id)
   assert.equal((await db.query('select * from net.jobs')).rows.length, 4)
   await rpc(human, 'resign_room', { id })
+  const history = await db.query(
+    'select match_type, bot_difficulty, winner, end_reason, total_moves from match_stats.match_history where room_id = $1',
+    [id])
+  assert.deepEqual(history.rows, [{
+    match_type: 'BOT', bot_difficulty: 'medium', winner: 'P2', end_reason: 'resignation', total_moves: 4,
+  }])
   assert.equal(await botMove(4, [[2,0],[2,1]]), false)
   const summary = (await db.query<any>('select * from capbot.performance')).rows[0]
   assert.equal(Number(summary.games), 1)

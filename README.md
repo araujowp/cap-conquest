@@ -49,7 +49,7 @@ Durante a partida, a interface exibe um indicador com os estados **Conectado**, 
 
 1. Crie um projeto Supabase e habilite o acesso anônimo conforme descrito acima.
 2. **Banco novo** — execute [supabase/schema.sql](supabase/schema.sql) uma vez no SQL Editor. O arquivo já inclui todas as alterações das migrações.
-3. **Banco existente** — confira [verify_schema.sql](supabase/verify_schema.sql) no SQL Editor. Aplique as migrações pendentes de [supabase/migrations](supabase/migrations) em ordem. Se já aplicou `two_minute_clock`, aplique [CapBot](supabase/migrations/20261228120000_capbot.sql) e depois [espera de 3 segundos](supabase/migrations/20261228123000_capbot_wait.sql). Se o CapBot já estiver instalado, aplique somente a migração de espera. Repita o diagnóstico. Evite executar o esquema inicial em um banco existente.
+3. **Banco existente** — confira [verify_schema.sql](supabase/verify_schema.sql) no SQL Editor. Aplique as migrações pendentes de [supabase/migrations](supabase/migrations) em ordem. O [histórico](supabase/migrations/20261229140000_match_history.sql) requer a estrutura do [CapBot](supabase/migrations/20261228120000_capbot.sql), mesmo com o robô desativado. Execute essa migração uma única vez. Evite executar o esquema inicial em um banco existente.
 4. Confira se a tabela `public.rooms` está na publicação `supabase_realtime`. O SQL adiciona a tabela quando a publicação existe. Mantenha a RLS ativada.
 5. Copie a URL do projeto e a chave **publishable** do painel. Os valores prefixados com `VITE_` são públicos no navegador. Nunca use uma chave secreta ou `service_role`.
 
@@ -116,6 +116,23 @@ A [estratégia](supabase/functions/capbot/strategy.ts) compartilha as regras Typ
 Abra [capbot_report.sql](supabase/capbot_report.sql) para ver o resumo histórico, o recorte dos últimos 30 dias por motivo e as últimas 100 partidas. Para uma consulta rápida, execute `select * from capbot.performance;`. Os dados são calculados sobre salas finalizadas, sem duplicar os resultados. Partidas entre pessoas ficam de fora.
 
 Para comparar a inteligência dos níveis, veja **board_win_pct** junto com **completed_boards**. Esse percentual inclui empates no denominador e exclui desistências e tempos esgotados. Fica vazio enquanto nenhum tabuleiro tiver sido concluído. **bot_win_pct** inclui todos os motivos. Em `capbot.results`, use `room_id` para consultar os lances em `public.moves` na ordem de `move_number`. O humano sempre inicia, portanto compare os resultados levando em conta a ordem de jogo.
+
+### Histórico de partidas
+
+No SQL Editor do Supabase, com acesso administrativo, consulte as partidas mais recentes.
+
+```sql
+select created_at, started_at, finished_at, duration_seconds, match_type, bot_difficulty,
+       total_moves, player_one_moves, player_two_moves, player_one_area, player_two_area,
+       winner, end_reason, player_one_time_ms, player_two_time_ms, game_version, room_id
+from match_stats.match_history
+order by finished_at desc nulls last, created_at desc
+limit 100;
+```
+
+Cada sala finalizada gera uma linha. P1 é quem inicia e P2 é o adversário (o CapBot nas partidas BOT). Cada conexão válida conta uma jogada, inclusive nas capturas consecutivas. Os motivos são `score` (pontuação), `timeout` (tempo), `resignation` (desistência) e `draw` (empate, sem vencedor). Uma desistência durante a contagem tem início nulo e duração de jogo zero. Salas canceladas ficam de fora.
+
+A migração importa salas finalizadas ainda disponíveis e conta os lances preservados em `public.moves`. A versão fica nula para salas anteriores à migração ou com a grade antiga. Ao mudar as regras, atualize o valor padrão de `public.rooms.game_version` na migração correspondente. A tabela é privada e não requer acesso pelo navegador.
 
 ### Verificar
 
