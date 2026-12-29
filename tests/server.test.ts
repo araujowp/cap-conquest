@@ -63,16 +63,16 @@ test('fila, turnos, capturas, prazo e revanche com RPCs do PostgreSQL', async t 
   assert.equal(timeout.end_reason, 'timeout')
   assert.equal(timeout.player_one_time_ms, 0)
   assert.equal((await rpc(b, 'resign_room', { id: next })).end_reason, 'timeout')
-  await db.exec(readFileSync('supabase/migrations/20261226113000_live_game.sql','utf8'))
+  await db.exec(readFileSync('supabase/migrations/20261229150000_release_v3_board_rules.sql','utf8'))
   assert.equal(await join(b), null)
   const finalId = await join(a)
   await db.exec("update rooms set created_at = now() - interval '4 seconds' where status = 'countdown'")
   let finalRoom = await sync(a)
   const perimeter: Point[] = []
   for (let x = 0; x < 6; x++) perimeter.push([x,0])
-  for (let y = 0; y < 8; y++) perimeter.push([6,y])
-  for (let x = 6; x > 0; x--) perimeter.push([x,8])
-  for (let y = 8; y >= 0; y--) perimeter.push([0,y])
+  for (let y = 0; y < 6; y++) perimeter.push([6,y])
+  for (let x = 6; x > 0; x--) perimeter.push([x,6])
+  for (let y = 6; y >= 0; y--) perimeter.push([0,y])
   for (let i = 1; i < perimeter.length; i++) {
     finalRoom = await move(finalRoom.current_player_id, finalId, [perimeter[i-1], perimeter[i]])
   }

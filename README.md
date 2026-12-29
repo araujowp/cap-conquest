@@ -85,7 +85,7 @@ O pareamento prioriza pessoas. Após 3 segundos de espera ativa, a próxima cons
 
 #### Publicar e ativar
 
-O banco inicia com o recurso desligado para preservar as partidas entre pessoas até a função estar disponível. O deploy do GitHub Pages publica apenas o frontend.
+O banco inicia com o recurso desligado para preservar as partidas entre pessoas até a função estar disponível. O workflow de produção publica a função antes do frontend. A ativação inicial e a configuração do segredo do CapBot continuam separadas.
 
 1. Prepare o banco conforme as instruções acima. No painel do Supabase, gere e guarde um valor aleatório de pelo menos 32 caracteres, por exemplo com um gerenciador de senhas. Cadastre o mesmo valor em **Edge Functions → Secrets** como `CAPBOT_SECRET` e no **Vault** como `capbot_secret`. No Vault, cadastre também `capbot_url` com o valor `https://SEU_PROJECT_REF.supabase.co/functions/v1/capbot`, substituindo o identificador pelo do projeto. Nunca coloque esses segredos no React, no Git ou em variáveis `VITE_*`.
 2. Com a CLI do Supabase autenticada, execute na raiz do repositório `supabase functions deploy capbot --project-ref SEU_PROJECT_REF`. O [config.toml](supabase/config.toml) desativa a verificação JWT somente para essa função. O [worker](supabase/functions/capbot/worker.ts) exige o segredo do Vault no cabeçalho `x-capbot-secret` antes de processar o corpo. A função usa as variáveis hospedadas `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` para enviar a jogada à RPC restrita.
@@ -149,5 +149,7 @@ Os testes locais não acessam o projeto Supabase. Depois de configurar o serviç
 
 1. No repositório, em **Settings → Secrets and variables → Actions → Variables**, crie `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` com os valores públicos.
 2. Em **Settings → Pages**, selecione **GitHub Actions** como fonte.
-3. Envie o código e o `package-lock.json` à branch `main` ou acione **Publicar Cap-Conquest** na aba Actions. O [workflow](.github/workflows/deploy.yml) usa Node 22.24.0, instala com `npm ci`, testa, compila e publica `dist/`.
-4. Abra a URL fornecida pelo workflow. O caminho configurado em [vite.config.ts](vite.config.ts) é `/cap-conquest/`. Se renomear o repositório, atualize `base`. Após mudar variáveis, publique novamente.
+3. Em **Settings → Environments → production**, permita somente a branch `main`. Cadastre os secrets `SUPABASE_PROJECT_ID` (referência do projeto), `SUPABASE_ACCESS_TOKEN` e `SUPABASE_DB_PASSWORD`.
+4. Deixe a variável de ambiente `SUPABASE_DEPLOY_ENABLED` ausente no primeiro push. O [workflow](.github/workflows/deploy.yml) usa Node 22.24.0, instala com `npm ci`, testa, compila e simula as migrations com `supabase db push --remote --dry-run`. Confira **database → Conferir migrations pendentes do Supabase**. Se scripts já executados no SQL Editor aparecerem como pendentes, compare a estrutura real com o histórico da CLI e reconcilie apenas versões confirmadas antes de continuar.
+5. Após conferir o backup e as pendências, crie `SUPABASE_DEPLOY_ENABLED` com valor `true` em **production → Environment variables**. Execute **Publicar Cap-Conquest → Run workflow** na `main`. A partir daí cada push na `main` aplica migrations, publica o CapBot e depois o Pages. A troca para 7×7 exige que as salas antigas estejam encerradas. Uma falha posterior não desfaz migrations já aplicadas.
+6. Abra a URL fornecida pelo workflow. O caminho configurado em [vite.config.ts](vite.config.ts) é `/cap-conquest/`. Se renomear o repositório, atualize `base`. Após mudar variáveis, publique novamente.

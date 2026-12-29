@@ -148,9 +148,9 @@ test('fila, acionamento, repetição, captura, relatório privado e desconexão'
   await db.exec("update rooms set created_at = now() - interval '4 seconds' where status = 'countdown'")
   const path: Point[] = []
   for (let x = 0; x < 6; x++) path.push([x,0])
-  for (let y = 0; y < 8; y++) path.push([6,y])
-  for (let x = 6; x > 0; x--) path.push([x,8])
-  for (let y = 8; y >= 0; y--) path.push([0,y])
+  for (let y = 0; y < 6; y++) path.push([6,y])
+  for (let x = 6; x > 0; x--) path.push([x,6])
+  for (let y = 6; y >= 0; y--) path.push([0,y])
   for (let i = 1; i < path.length; i++) {
     const [from, to] = [path[i-1],path[i]]
     if (i % 2) await rpc(human, 'submit_move', { id: scored, from, to })

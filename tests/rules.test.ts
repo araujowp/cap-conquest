@@ -13,15 +13,15 @@ function draw(path: Point[]) {
 }
 
 test('rejeita diagonais, saltos, pontos externos e conexões invertidas já feitas', () => {
-  const { board } = draw([[6,8],[6,7]])
-  for (const p of [[5,7],[6,6],[6,9],[6,7]] as Point[]) assert.ok(invalidMove(board, [6,8], p))
-  assert.equal(invalidMove(board, [6,8], [5,8]), null)
+  const { board } = draw([[6,6],[6,5]])
+  for (const p of [[5,5],[6,4],[6,7],[6,5]] as Point[]) assert.ok(invalidMove(board, [6,6], p))
+  assert.equal(invalidMove(board, [6,6], [5,6]), null)
 })
 
 test('polígono em L, autoria da última linha e captura consecutiva', () => {
   const { board, extraTurn } = draw([[0,0],[1,0],[2,0],[2,1],[1,1],[1,2],[0,2],[0,1],[0,0]])
   assert.equal(extraTurn, true)
-  assert.deepEqual(board.regions, [{ playerId: 'A', cells: [0,1,8] }])
+  assert.deepEqual(board.regions, [{ playerId: 'A', cells: [0,1,6] }])
   assert.ok(invalidMove(board, [1,0], [1,1]))
   const next = play(board, [1,2], [2,2], 'B')
   assert.equal(next.extraTurn, false)
@@ -36,9 +36,9 @@ test('polígono em L, autoria da última linha e captura consecutiva', () => {
 test('fechar o perímetro inteiro termina a partida com 35 células jogáveis', () => {
   const path: Point[] = []
   for (let i=0;i<6;i++) path.push([i,0])
-  for (let i=0;i<8;i++) path.push([6,i])
-  for (let i=6;i>0;i--) path.push([i,8])
-  for (let i=8;i>=0;i--) path.push([0,i])
+  for (let i=0;i<6;i++) path.push([6,i])
+  for (let i=6;i>0;i--) path.push([i,6])
+  for (let i=6;i>=0;i--) path.push([0,i])
   const result = draw(path)
   assert.equal(result.finished, true)
   assert.equal(score(result.board.regions, 'A').largestArea, 35)

@@ -1,11 +1,48 @@
 begin;
 
 -- Release 3.0.0: 7x7 points, 6x6 cells, with cell 14 reserved as neutral.
-update public.rooms
-set board_state = jsonb_set(board_state, '{rows}', '7'::jsonb)
-where board_state->>'rows' is null;
-update public.rooms
-set board_state = jsonb_set(board_state, '{columns}', '7'::jsonb);
+-- Preserve salas antigas e impeça a troca de regras durante uma partida.
+set local lock_timeout = '5s';
+lock table public.rooms in access exclusive mode;
+do $$
+begin
+  if exists (select from public.rooms where status in ('countdown','active')) then
+    raise exception 'Há partidas em andamento. Aguarde o encerramento antes de publicar a versão 3.';
+  end if;
+end;
+$$;
+
+alter table public.rooms alter column board_state set default
+  '{"rows":7,"columns":7,"edges":[],"blockedPoints":[],"regions":[]}'::jsonb;
+
+create or replace function public.open_cells(p_edges jsonb)
+returns integer[]
+language sql immutable
+set search_path = pg_catalog
+as $$
+  with recursive passages as (
+    select r * 6 + c as cell, side.neighbor
+    from generate_series(0, 5) as rows_(r)
+    cross join generate_series(0, 5) as cols_(c)
+    cross join lateral (values
+      (case when r > 0 then (r-1)*6+c end, r,c,r,c+1),
+      (case when r < 5 then (r+1)*6+c end, r+1,c,r+1,c+1),
+      (case when c > 0 then r*6+c-1 end, r,c,r+1,c),
+      (case when c < 5 then r*6+c+1 end, r,c+1,r+1,c+1)
+    ) as side(neighbor,r1,c1,r2,c2)
+    where not exists (
+      select 1 from jsonb_array_elements(p_edges) as drawn(edge)
+      where edge = to_jsonb(array[[r1,c1],[r2,c2]])
+    )
+  ), reachable(cell) as (
+    select cell from passages where neighbor is null and cell <> 14
+    union
+    select p.cell from passages p join reachable a on p.neighbor = a.cell where p.cell <> 14
+  )
+  select array(select cell from reachable order by cell);
+$$;
+
+revoke all on function public.open_cells(jsonb) from public, anon, authenticated;
 
 create or replace function capbot.apply_move(
   p_room_id uuid,
