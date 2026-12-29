@@ -1,6 +1,14 @@
 # Changelog
 
 
+## [3.0.0] - 2026-12-29
+
+### Alterado
+
+- O vencedor agora é definido exclusivamente pela maior área total conquistada.
+- Áreas totais iguais resultam em empate; a maior área única permanece apenas como indicador informativo.
+
+
 ## [2.0.0] - 2026-12-27
 
 ### Adicionado

@@ -89,6 +89,6 @@ export function score(regions: Region[], playerId: string): Score {
 }
 
 export function winner(one: Score, two: Score) {
-  const diff = one.largestArea - two.largestArea || one.totalArea - two.totalArea
+  const diff = one.totalArea - two.totalArea
   return diff === 0 ? null : diff > 0 ? 1 : 2
 }

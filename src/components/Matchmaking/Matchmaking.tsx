@@ -40,7 +40,7 @@ export function Matchmaking({ searching, elapsed, connection, busy, onClick }: P
         </div>
         {searching && <div className="elapsed">Tempo de espera: {formatTime(elapsed)}</div>}
       </div>
-      <p className="tip">Dica: conecte pontos adjacentes para fechar áreas.<br />Vence a maior área única!</p>
+      <p className="tip">Dica: conecte pontos adjacentes para fechar áreas.<br />Vence a maior área total!</p>
       <button disabled={busy} onClick={onClick}>{searching ? 'Cancelar busca' : 'Buscar partida'}</button>
     </>
   )

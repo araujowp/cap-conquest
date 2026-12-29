@@ -19,9 +19,8 @@ Online 2D multiplayer territory capture game ("jogo dos pontinhos") on a **7×9*
 - **Turn ownership:** The board is non-interactive during the opponent's turn. The server also rejects every move unless the authenticated player matches `current_player_id`.
 - **Closing Areas:** Any closed shape is accepted. A move that closes one or more areas earns one extra move. Consecutive captures keep the same player on turn. Internal dots are blocked and only external border connections remain available.
 - **Winning Condition:**
-  1. Largest single captured area
-  2. Tie-breaker: largest total captured area
-  3. If both are equal, the match ends in a draw
+  1. Largest total captured area
+  2. Equal total area results in a draw
 - **Voluntary exit:** Leaving an active match is a resignation. The player who leaves loses immediately, the opponent wins, and the result records `resignation` as the reason.
 - **Play again:** The **Play Again** button immediately returns the player to matchmaking and starts a new search with the current anonymous session.
 - **Game Clock:** Each player has 120 seconds. Both clocks are always visible and labeled **You** and **Opponent**. The active player's clock runs continuously through all extra moves, with no pause or bonus time. Only a valid move without a capture switches the clock to the opponent and saves the player's remaining time. Reaching `00:00` ends the game in a loss, even during an extra move or a disconnection.

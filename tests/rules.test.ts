@@ -45,10 +45,11 @@ test('fechar o perímetro inteiro termina a partida com 48 células', () => {
   assert.equal(score(result.board.regions, 'A').largestArea, 48)
 })
 
-test('maior região, total, empate', () => {
+test('maior área total e empate', () => {
   const a = { largestArea: 6, totalArea: 9 }
-  assert.equal(winner(a, { largestArea: 5, totalArea: 30 }), 1)
-  assert.equal(winner(a, { ...a, totalArea: 10 }), 2)
+  assert.equal(winner(a, { largestArea: 5, totalArea: 30 }), 2)
+  assert.equal(winner(a, { largestArea: 20, totalArea: 10 }), 2)
+  assert.equal(winner(a, { largestArea: 20, totalArea: 9 }), null)
   assert.equal(winner(a, a), null)
 })
 

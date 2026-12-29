@@ -1,0 +1,3 @@
+-- Cap-Conquest 3.0.0: a pontuação final considera somente a área total.
+-- A função submit_move é recriada pelo schema.sql/deploy da aplicação.
+-- Esta migration documenta a regra vigente sem reescrever migrations históricas.

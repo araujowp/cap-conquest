@@ -23,9 +23,8 @@ Crie um jogo online 2D de pontinhos (territory capture) para dois jogadores em d
   - Todos os pontos internos à área fechada ficam **bloqueados**.
   - Apenas conexões externas na borda da área permanecem permitidas.
 - **Critério de vitória:**
-  1. Vence quem conquistar a **maior área única** (maior região contígua/polígono fechado).
-  2. Em caso de empate, desempata pela **área total** conquistada.
-  3. Se ambas forem iguais, a partida termina em empate.
+  1. Vence quem conquistar a **maior área total**.
+  2. Se a área total dos jogadores for igual, a partida termina em empate.
 - **Saída voluntária:** Sair de uma partida em andamento é uma desistência. O jogador que sair perde imediatamente, o adversário vence e o resultado registra o motivo **desistência**.
 - **Relógio da partida:** Cada jogador começa com **2 minutos (120 segundos)** de tempo total. Os dois relógios permanecem sempre visíveis, identificados como **Você** e **Adversário**, tanto durante a sua vez quanto durante a vez do oponente. Apenas o relógio do jogador da vez é decrementado, como no xadrez. Quando o relógio chegar a `00:00`, esse jogador perde automaticamente.
 
@@ -44,12 +43,12 @@ Crie um jogo online 2D de pontinhos (territory capture) para dois jogadores em d
 - **Tela de espera / Matchmaking:** Feedback claro de que está buscando oponente (fila a cada 1s) e botão para cancelar busca.
 - **Entrada rápida:** Não exija formulário de cadastro, e-mail ou senha para iniciar uma partida. Se a sessão anônima ainda não existir, crie-a automaticamente antes de entrar na fila.
 - **Tela de jogo:**
-  - **Parte superior:** Placar exibindo os dois jogadores, indicação de quem está na vez, **maior área única** e **área total** de cada um.
+  - **Parte superior:** Placar exibindo os dois jogadores, indicação de quem está na vez, **maior área única** (informativa) e **área total** de cada um.
   - **Status da conexão:** Indicador de reconexão acessível e com bom contraste, sem bloquear o tabuleiro. Durante a reconexão, informe que o relógio continua sendo controlado pelo servidor.
   - **Centro:** Tabuleiro 7×9 com destaque visual para linhas recém-jogadas, áreas fechadas preenchidas com a cor do dono e pontos internos visualmente bloqueados/desabilitados.
   - **Controles do tabuleiro:** A conexão deve funcionar por seleção em duas etapas ou por arraste, com área de toque generosa, suporte a pointer events e feedback claro para conexões inválidas. Durante a vez do adversário, os pontos e as linhas devem aparecer desabilitados e não podem iniciar uma jogada.
   - **Parte inferior:** Barra de progresso do tempo restante do jogador da vez, sincronizada com o servidor. Os dois relógios individuais permanecem sempre visíveis no placar, com os rótulos **Você** e **Adversário**, além do botão **Sair e desistir**.
-- **Tela de fim de partida:** Exibição clara do vencedor (ou empate), motivo (pontuação final, tempo esgotado ou desistência), resumo da maior área única e área total, e botão **Jogar novamente**. Ao clicar, o cliente deve iniciar imediatamente uma nova busca no matchmaking usando a mesma sessão anônima.
+- **Tela de fim de partida:** Exibição clara do vencedor (ou empate), motivo (pontuação final, tempo esgotado ou desistência), resumo da maior área única (informativa) e área total, e botão **Jogar novamente**. Ao clicar, o cliente deve iniciar imediatamente uma nova busca no matchmaking usando a mesma sessão anônima.
 
 ### 4.1 Padrão visual obrigatório
 
@@ -64,7 +63,7 @@ Adapte dimensões e espaçamentos ao celular e ao desktop, mantendo a hierarquia
 
 ## 5. Estrutura e Entregáveis
 1. **Banco de dados (`supabase/schema.sql`):** Tabelas (`matchmaking_queue`, `rooms`, `moves`), índices, políticas RLS e funções SQL (RPC) para pareamento, registro seguro de jogadas e verificação de timeout no servidor.
-2. **Motor de regras (`src/game/`):** Módulo desacoplado da UI responsável por validar conexões sem diagonais, detectar qualquer formato fechado no tabuleiro 7×9, identificar e bloquear pontos internos, calcular maior área única e área total e determinar o vencedor.
+2. **Motor de regras (`src/game/`):** Módulo desacoplado da UI responsável por validar conexões sem diagonais, detectar qualquer formato fechado no tabuleiro 7×9, identificar e bloquear pontos internos, calcular maior área única e área total e determinar o vencedor exclusivamente pela área total.
 3. **Camada de serviço (`src/services/`):** Integração com o cliente Supabase, autenticação anônima persistente, recuperação da sala em andamento, polling/processamento da fila a cada 1 segundo, assinatura Realtime da sala e sincronização dos relógios individuais com o servidor.
 4. **Componentes de UI (`src/components/`):** Tela de espera, placar superior, tabuleiro interativo responsivo, barra de progresso inferior e modal/tela de resultado.
 5. **Configuração:** `.env.example` (com `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`), `.editorconfig` (UTF-8 sem BOM) e `README.md` com instruções de setup do Supabase e deploy no GitHub Pages.

@@ -616,9 +616,8 @@ begin
     v_room.turn_started_at := null;
     v_room.turn_deadline := null;
     v_room.winner_id := case
-      when v_room.score_one = v_room.score_two then null
-      when array[(v_room.score_one->>'largestArea')::int, (v_room.score_one->>'totalArea')::int]
-         > array[(v_room.score_two->>'largestArea')::int, (v_room.score_two->>'totalArea')::int]
+      when (v_room.score_one->>'totalArea')::int = (v_room.score_two->>'totalArea')::int then null
+      when (v_room.score_one->>'totalArea')::int > (v_room.score_two->>'totalArea')::int
       then v_room.player_one_id else v_room.player_two_id end;
     v_room.end_reason := case when v_room.winner_id is null then 'draw' else 'score' end;
   end if;
