@@ -135,7 +135,7 @@ test('fila, acionamento, repetição, captura, relatório privado e desconexão'
   await wait()
   const next = await join()
   assert.notEqual(next, id)
-  await db.exec("update rooms set created_at = now() - interval '125 seconds' where status = 'countdown'; select capbot.tick()")
+  await db.exec("update rooms set created_at = now() - interval '185 seconds' where status = 'countdown'; select capbot.tick()")
   assert.equal((await sync()).end_reason, 'timeout')
   assert.equal(await sync(), null)
   assert.equal((await db.query('select * from capbot.performance')).rows.length, 2)

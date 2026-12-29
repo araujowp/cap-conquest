@@ -39,7 +39,7 @@ test('tempo esgotado sem jogadas registra vitória de P2', async t => {
   t.after(() => db.close())
   const [a, b] = users
   await db.query(`insert into rooms(player_one_id, player_two_id, created_at)
-    values ($1,$2,now() - interval '124 seconds')`, [a, b])
+    values ($1,$2,now() - interval '184 seconds')`, [a, b])
   await rpc(a, 'sync_room', { id: null })
   const result = await db.query(`select winner, end_reason, total_moves, player_one_time_ms::int
     from match_stats.match_history`)
