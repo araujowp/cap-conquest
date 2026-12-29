@@ -25,7 +25,7 @@ test('fila, turnos, capturas, prazo e revanche com RPCs do PostgreSQL', async t 
   await db.exec("update rooms set created_at = clock_timestamp() - interval '5 seconds'")
   const started = await sync(b)
   assert.equal(started.current_player_id, b)
-  assert.equal(Date.parse(started.turn_deadline) - Date.parse(started.created_at), 123000)
+  assert.equal(Date.parse(started.turn_deadline) - Date.parse(started.created_at), 183000)
   await assert.rejects(move(a, id, [[0,0],[0,1]]), /not your turn/)
   await assert.rejects(move(b, id, [[0,0],[1,1]]), /adjacent/)
   const path: Point[] = [[0,0],[1,0],[2,0],[2,1],[2,2],[1,2],[0,2],[0,1],[0,0]]
@@ -39,7 +39,7 @@ test('fila, turnos, capturas, prazo e revanche com RPCs do PostgreSQL', async t 
     board = play(board, ...edge, player).board
     assert.deepEqual(room.board_state, board)
     if (i === 1) {
-      assert.ok(room.player_one_time_ms <= 118000)
+      assert.ok(room.player_one_time_ms <= 178000)
       await assert.rejects(move(a, id, [[1,0],[0,0]]), /already exists/)
     }
     if (i === path.length - 1) {
@@ -57,7 +57,7 @@ test('fila, turnos, capturas, prazo e revanche com RPCs do PostgreSQL', async t 
   assert.equal(await join(a), null)
   const next = await join(b)
   assert.notEqual(next, id)
-  await db.exec("update rooms set created_at = now() - interval '124 seconds' where status = 'countdown'")
+  await db.exec("update rooms set created_at = now() - interval '184 seconds' where status = 'countdown'")
   const timeout = await sync(a)
   assert.equal(timeout.winner_id, b)
   assert.equal(timeout.end_reason, 'timeout')
