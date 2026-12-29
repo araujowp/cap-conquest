@@ -81,7 +81,7 @@ Inicie com `npm run dev` e abra o endereço exibido pelo Vite, normalmente `http
 
 ### CapBot
 
-O pareamento prioriza pessoas. Após 3 segundos de espera ativa, a próxima consulta da fila pode criar uma sala com um oponente virtual. O humano começa, os dois recebem 120 segundos e o placar mantém “Adversário”. O PostgreSQL gera uma identidade interna por sala, sem criar conta no Auth. A dificuldade e a versão ficam no esquema privado `capbot`. Mantenha esse esquema fora dos esquemas expostos pela API.
+O pareamento prioriza pessoas. Após 3 segundos de espera ativa, a próxima consulta da fila pode criar uma sala com um oponente virtual. O humano começa, os dois recebem 180 segundos e o placar mantém “Adversário”. O PostgreSQL gera uma identidade interna por sala, sem criar conta no Auth. A dificuldade e a versão ficam no esquema privado `capbot`. Mantenha esse esquema fora dos esquemas expostos pela API.
 
 #### Publicar e ativar
 

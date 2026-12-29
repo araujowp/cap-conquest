@@ -23,8 +23,8 @@ create table public.rooms (
   score_two jsonb not null default jsonb_build_object('largestArea', 0, 'totalArea', 0),
   current_player_id uuid references auth.users(id) on delete restrict,
   -- Os relógios são armazenados em milissegundos para evitar perda de precisão.
-  player_one_time_ms bigint not null default 120000 check (player_one_time_ms >= 0),
-  player_two_time_ms bigint not null default 120000 check (player_two_time_ms >= 0),
+  player_one_time_ms bigint not null default 180000 check (player_one_time_ms >= 0),
+  player_two_time_ms bigint not null default 180000 check (player_two_time_ms >= 0),
   turn_started_at timestamptz,
   turn_deadline timestamptz,
   winner_id uuid references auth.users(id) on delete restrict,
@@ -872,7 +872,7 @@ revoke all on match_stats.match_history from public, anon, authenticated;
 
 -- A versão é definida na criação da sala. Não atribuir a versão atual a salas antigas.
 alter table public.rooms add column game_version text;
-alter table public.rooms alter column game_version set default '3.0.1';
+alter table public.rooms alter column game_version set default '3.0.2';
 
 -- A mesma consulta serve para importar o histórico e registrar uma nova partida.
 create view match_stats.finished_matches as

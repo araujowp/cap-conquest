@@ -1,5 +1,7 @@
 import type { Room } from '../types/game.ts'
 
+export const INITIAL_TIME_MS = 180000
+
 export function milliseconds(room: Room, playerId: string, now: number) {
   const stored = room.player_one_id === playerId ? room.player_one_time_ms : room.player_two_time_ms
   if (room.current_player_id !== playerId || !room.turn_deadline) return stored

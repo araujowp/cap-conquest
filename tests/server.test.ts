@@ -90,6 +90,6 @@ test('fila, turnos, capturas, prazo e revanche com RPCs do PostgreSQL', async t 
   })
   await assert.rejects(db.transaction(async tx => {
     await tx.exec(`set local role authenticated; set local request.jwt.claim.sub = '${a}'`)
-    await tx.exec('update rooms set player_one_time_ms = 120000')
+    await tx.exec('update rooms set player_one_time_ms = 180000')
   }), /permission denied/)
 })

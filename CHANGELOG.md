@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.0.2] - 2026-12-29
+
+### Alterado
+
+- O tempo inicial de cada jogador passou para 3 minutos (180 segundos).
+
 ## [3.0.1] - 2026-12-29
 
 ### Corrigido
