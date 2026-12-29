@@ -5,6 +5,8 @@
 .scores time { font-size: max(22px, 6.1cqw); font-weight: 700; color: white }
 .scores:has(.active) .card:not(.active) { box-shadow: none; border-color: rgb(var(--rgb) / .43) }
 .scores .active { box-shadow: 0 0 4cqw rgb(var(--rgb) / .45), inset 0 0 3cqw rgb(var(--rgb) / .22) }
+.scores:has(.active) .card:not(.active) { opacity: .52; transform: scale(.97) }
+.scores .active { transform: scale(1.02); z-index: 1 }
 .playfield { position: relative; width: 100% }
 .board {
   margin: 4cqw auto;
@@ -67,6 +69,24 @@
 .match .disabled .edge, .match .disabled .dot { opacity: .74; filter: none }
 .match .disabled .latest { opacity: 1 }
 .disabled { touch-action: auto }
+.waiting-turn .board { filter: saturate(.52); opacity: .72 }
+.waiting-turn-label {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  padding: 1.5cqw 4cqw;
+  border: 1px solid rgb(255 101 125 / .8);
+  border-radius: 99px;
+  background: #101c30ed;
+  color: #ff9aaa;
+  font-size: max(14px, 3.5cqw);
+  font-weight: 700;
+  box-shadow: 0 0 3cqw rgb(255 60 91 / .28);
+  white-space: nowrap;
+  pointer-events: none;
+}
 .feedback, .countdown {
   position: absolute;
   z-index: 1;

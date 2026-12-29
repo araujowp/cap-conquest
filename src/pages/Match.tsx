@@ -20,8 +20,9 @@ export function Match({ room, player, now, busy, connected, onMove, onResign }: 
         {starting ? 'Partida encontrada' : <>Vez de: <strong className={color}>{mine ? 'Você' : 'Adversário'}</strong></>}
       </h2>
       <Scoreboard room={room} player={player} now={now} />
-      <div className="playfield">
+      <div className={'playfield' + (!mine && !starting ? ' waiting-turn' : '')}>
         <GameBoard room={room} player={player} disabled={!mine || !connected || busy || !left || starting} onMove={onMove} />
+        {!mine && !starting && <div className="waiting-turn-label" role="status">Aguardando sua vez</div>}
         {starting && <div role="status" className="countdown">Começa em<b>{countdown || 'Já!'}</b></div>}
       </div>
       <TurnTimer ms={left} color={color} />
