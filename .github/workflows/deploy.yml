@@ -96,8 +96,8 @@ jobs:
       - name: Simulação concluída sem publicar
         if: inputs.baseline_v2 || vars.SUPABASE_DEPLOY_ENABLED != 'true'
         run: echo "Confira as migrations antes de ativar SUPABASE_DEPLOY_ENABLED em production." >> "$GITHUB_STEP_SUMMARY"
-      - name: Aplicar migrations e publicar CapBot
-        id: publish
+      - name: Aplicar migrations
+        id: migrate
         if: ${{ !inputs.baseline_v2 && vars.SUPABASE_DEPLOY_ENABLED == 'true' }}
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -105,7 +105,14 @@ jobs:
           SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
         run: |
           supabase db push --remote --yes --password "$SUPABASE_DB_PASSWORD"
-          supabase functions deploy capbot --project-ref "$SUPABASE_PROJECT_ID" --no-verify-jwt
+      - name: Publicar CapBot
+        id: publish
+        if: steps.migrate.outcome == 'success'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+        run: |
+          supabase functions deploy capbot --remote="$SUPABASE_PROJECT_ID" --no-verify-jwt --yes
           echo "published=true" >> "$GITHUB_OUTPUT"
 
   deploy:
