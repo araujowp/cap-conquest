@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.0.3] - 2026-12-29
+
+### Alterado
+
+- O placar e a tela de resultado agora exibem somente a área total conquistada.
+
 ## [3.0.2] - 2026-12-29
 
 ### Alterado

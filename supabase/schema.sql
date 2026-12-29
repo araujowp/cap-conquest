@@ -872,7 +872,7 @@ revoke all on match_stats.match_history from public, anon, authenticated;
 
 -- A versão é definida na criação da sala. Não atribuir a versão atual a salas antigas.
 alter table public.rooms add column game_version text;
-alter table public.rooms alter column game_version set default '3.0.2';
+alter table public.rooms alter column game_version set default '3.0.3';
 
 -- A mesma consulta serve para importar o histórico e registrar uma nova partida.
 create view match_stats.finished_matches as

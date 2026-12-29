@@ -43,12 +43,12 @@ Crie um jogo online 2D de pontinhos (territory capture) para dois jogadores em d
 - **Tela de espera / Matchmaking:** Feedback claro de que está buscando oponente (fila a cada 1s) e botão para cancelar busca.
 - **Entrada rápida:** Não exija formulário de cadastro, e-mail ou senha para iniciar uma partida. Se a sessão anônima ainda não existir, crie-a automaticamente antes de entrar na fila.
 - **Tela de jogo:**
-  - **Parte superior:** Placar exibindo os dois jogadores, indicação de quem está na vez, **maior área única** (informativa) e **área total** de cada um.
+  - **Parte superior:** Placar exibindo os dois jogadores, indicação de quem está na vez e a **área total** de cada um.
   - **Status da conexão:** Indicador de reconexão acessível e com bom contraste, sem bloquear o tabuleiro. Durante a reconexão, informe que o relógio continua sendo controlado pelo servidor.
   - **Centro:** Tabuleiro 7×7 com destaque visual para linhas recém-jogadas, áreas fechadas preenchidas com a cor do dono, a célula neutra marcada com X preto e pontos internos visualmente bloqueados/desabilitados.
   - **Controles do tabuleiro:** A conexão deve funcionar por seleção em duas etapas ou por arraste, com área de toque generosa, suporte a pointer events e feedback claro para conexões inválidas. Durante a vez do adversário, os pontos e as linhas devem aparecer desabilitados e não podem iniciar uma jogada.
   - **Parte inferior:** Barra de progresso do tempo restante do jogador da vez, sincronizada com o servidor. Os dois relógios individuais permanecem sempre visíveis no placar, com os rótulos **Você** e **Adversário**, além do botão **Sair e desistir**.
-- **Tela de fim de partida:** Exibição clara do vencedor (ou empate), motivo (pontuação final, tempo esgotado ou desistência), resumo da maior área única (informativa) e área total, e botão **Jogar novamente**. Ao clicar, o cliente deve iniciar imediatamente uma nova busca no matchmaking usando a mesma sessão anônima.
+- **Tela de fim de partida:** Exibição clara do vencedor (ou empate), motivo (pontuação final, tempo esgotado ou desistência), resumo da **área total** de cada jogador e botão **Jogar novamente**. Ao clicar, o cliente deve iniciar imediatamente uma nova busca no matchmaking usando a mesma sessão anônima.
 
 ### 4.1 Padrão visual obrigatório
 
@@ -130,5 +130,5 @@ Responsabilidades dos diretórios:
 Mantenha cada arquivo no diretório correspondente à sua responsabilidade. Evite colocar regras de negócio em componentes visuais e chamadas diretas ao Supabase em páginas ou componentes.
 
 ## 6. Regras de Execução
-- Não execute builds (`npm run build`), instalações de pacotes ou testes automatizados sem pedir minha autorização explícita antes.
+- Após implementar cada solicitação de alteração, execute os testes automatizados antes de concluir a solicitação. Se os testes falharem, corrija os problemas encontrados e execute-os novamente antes da entrega. Builds (`npm run build`) e instalações de pacotes continuam dependendo de autorização explícita.
 - Crie o projeto em etapas claras e apresente o resumo dos arquivos criados/alterados ao final de cada etapa.

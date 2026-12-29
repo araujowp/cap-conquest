@@ -11,7 +11,7 @@ export function Scoreboard({ room, player, now }: { room: Room; player: string; 
           <div key={id} className={`card ${id === player ? 'blue' : 'pink'} ${active ? 'active' : ''}`}>
             <strong>{id === player ? 'Você' : 'Adversário'}</strong>
             <time>{formatTime(milliseconds(room, id, now))}</time>
-            <span>Maior: {score.largestArea} · Total: {score.totalArea}</span>
+            <span>Área total: {score.totalArea}</span>
           </div>
         )
       })}
