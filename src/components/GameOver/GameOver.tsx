@@ -2,8 +2,8 @@ import type { Room } from '../../types/game'
 import { Scoreboard } from '../Scoreboard/Scoreboard'
 import { GameBoard } from '../GameBoard/GameBoard'
 
-export function GameOver({ room, player, again, busy }: {
-  room: Room; player: string; again: () => void; busy: boolean
+export function GameOver({ room, player, again, onExit, busy }: {
+  room: Room; player: string; again: () => void; onExit: () => void; busy: boolean
 }) {
   const title = !room.winner_id ? 'Empate' : room.winner_id === player ? 'Você venceu!' : 'Adversário venceu'
   const reason = room.end_reason === 'timeout' ? 'Tempo esgotado'
@@ -17,6 +17,7 @@ export function GameOver({ room, player, again, busy }: {
       <Scoreboard room={room} player={player} now={0} />
       <GameBoard room={room} player={player} disabled />
       <button disabled={busy} className="primary" onClick={again}>Jogar novamente</button>
+      <button disabled={busy} onClick={onExit}>Sair</button>
     </>
   )
 }

@@ -52,10 +52,10 @@ async function device(index: number, width: number, height: number) {
 
 try {
   const a = await device(0, 390, 844)
-  await a.locator('.elapsed').waitFor()
+  await a.getByText('Jogar', { exact: true }).waitFor()
+  assert.equal(await a.locator('.elapsed').count(), 0)
   await a.screenshot({ path: captures + '/search.png' })
-  await a.getByText('Cancelar busca').click()
-  await a.getByText('Buscar partida', { exact: true }).click()
+  await a.getByText('Jogar', { exact: true }).click()
   await a.locator('.elapsed').waitFor()
   const b = await device(1, 1440, 900)
   await a.locator('.countdown').waitFor()

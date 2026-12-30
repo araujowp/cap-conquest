@@ -16,7 +16,7 @@ export function Matchmaking({ searching, elapsed, connection, busy, onClick }: P
     <>
       <header className="lobby-title">
         <h1>Cap-Conquest</h1>
-        <p>{searching ? 'Buscando oponente...' : 'Duelo de pontos'}</p>
+        <p>{searching ? 'Buscando oponente...' : 'Pronto para jogar'}</p>
       </header>
       <div className="cards">
         <div className="card blue">
@@ -34,14 +34,14 @@ export function Matchmaking({ searching, elapsed, connection, busy, onClick }: P
         </svg>
         <Radar />
         <div className="radar-copy">
-          <h2>{searching ? <>Procurando<br />adversário</> : <>Busca<br />cancelada</>}</h2>
-          <p>{searching ? 'Buscando partida na fila...' : 'Jogue quando quiser.'}</p>
+          <h2>{searching ? <>Procurando<br />adversário</> : <>Jogue<br />online</>}</h2>
+          <p>{searching ? 'Buscando partida na fila...' : 'Clique em jogar para encontrar um adversário.'}</p>
           {searching && <i className="spinner" />}
         </div>
         {searching && <div className="elapsed">Tempo de espera: {formatTime(elapsed)}</div>}
       </div>
       <p className="tip">Dica: conecte pontos adjacentes para fechar áreas.<br />Vence a maior área total!</p>
-      <button disabled={busy} onClick={onClick}>{searching ? 'Cancelar busca' : 'Buscar partida'}</button>
+      <button disabled={busy} onClick={onClick}>{searching ? 'Cancelar busca' : 'Jogar'}</button>
     </>
   )
 }

@@ -17,7 +17,7 @@ interface State {
   message: string
 }
 
-type Action = 'cancel' | 'search' | 'retry' | 'resign' | Edge
+type Action = 'cancel' | 'search' | 'home' | 'retry' | 'resign' | Edge
 const initial: State = {
   screen: 'loading', player: '', room: null, connection: 'Reconectando...',
   offset: 0, waitingSince: 0, busy: false, message: '',
@@ -103,7 +103,12 @@ function connect(render: (state: State) => void) {
     }
     if (state.screen === 'loading') {
       if (await sync() || stopped) return
-      update({ screen: 'search', waitingSince: Date.now() })
+      update({ screen: 'idle', waitingSince: 0 })
+    }
+    if (action === 'home' && state.screen === 'result') {
+      disconnect()
+      update({ room: null, screen: 'idle', waitingSince: 0, connection: 'Conectado', message: '' })
+      return
     }
     if (action === 'cancel' && state.screen === 'search') {
       await leaveQueue()

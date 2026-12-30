@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.2.0] - 2026-12-30
+
+### Alterado
+
+- A tela inicial agora aguarda o clique em **Jogar** antes de entrar na fila de matchmaking.
+- A tela de resumo da partida agora oferece **Sair**, retornando à tela inicial sem iniciar uma nova busca.
+
 ## [3.1.0] - 2026-12-30
 
 ### Alterado

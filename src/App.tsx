@@ -20,7 +20,8 @@ export default function App() {
           connection={connection} busy={busy} onClick={() => dispatch(screen === 'search' ? 'cancel' : 'search')} />}
         {screen === 'match' && room && <Match room={room} player={player} now={now} connected={connected}
           busy={busy} onMove={dispatch} onResign={() => dispatch('resign')} />}
-        {screen === 'result' && room && <GameOver room={room} player={player} busy={busy} again={() => dispatch('search')} />}
+        {screen === 'result' && room && <GameOver room={room} player={player} busy={busy}
+          again={() => dispatch('search')} onExit={() => dispatch('home')} />}
         {!lobby && <div className={'connection' + (connected ? '' : ' lost')} role="status">
           {connection}{!connected && screen === 'match' && ' • O relógio continua no servidor.'}
         </div>}
