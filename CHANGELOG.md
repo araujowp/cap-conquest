@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.1.0] - 2026-12-30
+
+### Alterado
+
+- O tabuleiro agora tem 6×7 pontos, com 29 áreas capturáveis e uma célula neutra.
+- O nível médio do CapBot foi reequilibrado para não prever capturas consecutivas.
+- No nível médio, 50% das capturas priorizam a melhor opção; sem captura, a distribuição é 50% menor risco, 35% segundo menor risco e 15% aleatória.
+- O CapBot passou para a estratégia `v2` e o nível médio continua sendo o padrão.
+
 ## [3.0.3] - 2026-12-29
 
 ### Alterado

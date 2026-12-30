@@ -21,6 +21,7 @@ export async function database() {
   const schema = readFileSync('supabase/schema.sql', 'utf8')
   await db.exec(schema.replace('create extension if not exists pgcrypto;', ''))
   await db.exec(readFileSync('supabase/migrations/20261230100000_board_6x7.sql', 'utf8'))
+  await db.exec(readFileSync('supabase/migrations/20261230120000_capbot_medium_v2.sql', 'utf8'))
   async function rpc(user: string, name: string, params: Record<string, unknown> = {}) {
     const allowed = ['join_matchmaking','cancel_matchmaking','sync_room','submit_move','resign_room']
     if (!allowed.includes(name) || !users.includes(user)) throw new Error('RPC inválida')

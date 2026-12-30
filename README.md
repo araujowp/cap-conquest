@@ -108,7 +108,7 @@ update capbot.settings set difficulty = 'medium', wait_seconds = 3;
 | Nível | Decisão |
 |---|---|
 | `easy` | Escolhe ao acaso em 75% dos turnos. Nos demais, aproveita capturas disponíveis. |
-| `medium` | Prioriza a maior captura e evita facilitar a resposta adversária. Sem captura, escolhe ao acaso em 15% dos turnos. |
+| `medium` | Sem previsão de sequência: com captura, prioriza a melhor em 50% dos turnos; sem captura, escolhe o menor risco em 50%, o segundo menor risco em 35% e aleatoriamente em 15%. |
 | `hard` | Avalia outra captura na mesma sequência e minimiza as oportunidades de resposta quando passa a vez. |
 
 A [estratégia](supabase/functions/capbot/strategy.ts) compartilha as regras TypeScript com o jogo. Ao trocar o algoritmo, atualize o identificador de versão na função e o padrão de `capbot.games.strategy` em uma migração. Preserve o suporte às versões ainda em jogo ou suspenda novos pareamentos e aguarde o fim das salas antigas antes de publicar.

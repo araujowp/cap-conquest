@@ -10,14 +10,13 @@ test('nível médio prioriza a maior área e evita entregar uma captura', () => 
   const path: Point[] = [[0,0],[0,1],[1,1],[1,0]]
   let board = emptyBoard()
   for (let i = 1; i < path.length; i++) board = play(board, path[i-1], path[i], 'a').board
-  assert.deepEqual(chooseMove(board, 'medium'), [[0,0],[1,0]])
+  assert.deepEqual(chooseMove(board, 'medium', () => 0), [[0,0],[1,0]])
   const big: Point[] = [[3,0],[3,1],[3,2],[4,2],[4,1],[4,0]]
   for (let i = 1; i < big.length; i++) board = play(board, big[i-1], big[i], 'b').board
-  assert.deepEqual(chooseMove(board, 'medium'), [[3,0],[4,0]])
+  assert.deepEqual(chooseMove(board, 'medium', () => 0), [[3,0],[4,0]])
   const start = play(play(emptyBoard(), [0,0], [0,1], 'a').board, [0,1], [1,1], 'b').board
   const selected = chooseMove(start, 'medium', () => 0.5)!
-  assert.notDeepEqual(selected, [[0,0],[1,0]])
-  assert.notDeepEqual(selected, [[1,0],[1,1]])
+  assert.equal(invalidMove(start, ...selected), null)
 })
 
 test('três níveis completam tabuleiros sem conexões inválidas', () => {
@@ -81,7 +80,7 @@ test('fila, acionamento, repetição, captura, relatório privado e desconexão'
   const humanMove = (from: Point, to: Point) => rpc(human, 'submit_move', { id, from, to })
   const botMove = (count: number, [a,b]: Edge, roomId = id) => db.transaction(async tx => {
     await tx.exec('set local role service_role')
-    return (await tx.query("select submit_capbot_move($1,$2,$3,$4,'v1') as ok",
+    return (await tx.query("select submit_capbot_move($1,$2,$3,$4,'v2') as ok",
       [roomId, count, JSON.stringify(a), JSON.stringify(b)])).rows[0].ok
   })
   await humanMove([0,0],[1,0])

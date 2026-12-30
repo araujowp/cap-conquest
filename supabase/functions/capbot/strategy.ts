@@ -2,7 +2,7 @@ import { BLOCKED_CELLS, cellAt, HEIGHT, WIDTH, invalidMove, play, pointId, point
 import type { Board, Edge } from '../../../src/types/game.ts'
 
 export type Difficulty = 'easy' | 'medium' | 'hard'
-export const version = 'v1'
+export const version = 'v2'
 
 const lines: Edge[] = []
 for (const p of points) {
@@ -72,9 +72,20 @@ export function chooseMove(board: Board, level: Difficulty, random = Math.random
   })
   if (captures.length) {
     const best = Math.max(...captures.map(m => m.value))
-    return pick(captures.filter(m => m.value === best)).edge
+    const bestMoves = captures.filter(m => m.value === best)
+    if (level !== 'medium' || random() < 0.5) return pick(bestMoves).edge
+    return pick(captures).edge
   }
-  if (level === 'easy' || (level === 'medium' && random() < 0.15)) return pick(moves).edge
+  if (level === 'easy') return pick(moves).edge
+  if (level === 'medium') {
+    const ordered = [...new Set(moves.map(m => m.risk))].sort((a, b) => a - b)
+    const lowest = moves.filter(m => m.risk === ordered[0])
+    const second = ordered[1] === undefined ? lowest : moves.filter(m => m.risk === ordered[1])
+    const roll = random()
+    if (roll < 0.15) return pick(moves).edge
+    if (roll < 0.50) return pick(lowest).edge
+    return pick(second).edge
+  }
   const min = Math.min(...moves.map(m => m.risk))
   return pick(moves.filter(m => m.risk === min)).edge
 }

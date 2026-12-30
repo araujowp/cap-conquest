@@ -201,7 +201,7 @@ create trigger register_humans before insert on public.rooms
 create table capbot.games (
   room_id uuid primary key references public.rooms(id) on delete cascade,
   difficulty text not null check (difficulty in ('easy','medium','hard')),
-  strategy text not null default 'v1',
+  strategy text not null default 'v2',
   dispatched_at timestamptz,
   timeout_pending boolean not null default false
 );
@@ -872,7 +872,7 @@ revoke all on match_stats.match_history from public, anon, authenticated;
 
 -- A versão é definida na criação da sala. Não atribuir a versão atual a salas antigas.
 alter table public.rooms add column game_version text;
-alter table public.rooms alter column game_version set default '3.0.3';
+alter table public.rooms alter column game_version set default '3.1.0';
 
 -- A mesma consulta serve para importar o histórico e registrar uma nova partida.
 create view match_stats.finished_matches as
