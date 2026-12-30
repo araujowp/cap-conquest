@@ -14,13 +14,37 @@ test('nível médio prioriza a maior área e evita entregar uma captura', () => 
   const big: Point[] = [[3,0],[3,1],[3,2],[4,2],[4,1],[4,0]]
   for (let i = 1; i < big.length; i++) board = play(board, big[i-1], big[i], 'b').board
   assert.deepEqual(chooseMove(board, 'medium', () => 0), [[3,0],[4,0]])
+  assert.deepEqual(chooseMove(board, 'medium0', () => 0.499), [[3,0],[4,0]])
+  const smaller = chooseMove(board, 'medium0', () => 0.5)!
+  assert.equal(play(board, ...smaller, 'bot').board.regions.at(-1)?.cells.length, 1)
   const start = play(play(emptyBoard(), [0,0], [0,1], 'a').board, [0,1], [1,1], 'b').board
   const selected = chooseMove(start, 'medium', () => 0.5)!
   assert.equal(invalidMove(start, ...selected), null)
 })
 
-test('três níveis completam tabuleiros sem conexões inválidas', () => {
-  for (const level of ['easy','medium','hard'] as const) {
+test('faixas de risco dos quatro perfis em 100 sorteios controlados', () => {
+  const board = play(play(emptyBoard(), [0,0], [0,1], 'a').board, [0,1], [1,1], 'b').board
+  // O primeiro lance livre tem risco 1. O primeiro seguro começa em (0,1).
+  for (const [level, expected] of [['easy',75],['medium0',50],['medium',15],['hard',0]] as const) {
+    let risky = 0
+    for (let i = 0; i < 100; i++) {
+      const draws = [i / 100, 0]
+      const edge = chooseMove(board, level, () => draws.shift()!)!
+      if (edge[0][0] === 0 && edge[0][1] === 0) risky++
+    }
+    assert.equal(risky, expected, level)
+  }
+  const at = (roll: number) => {
+    const draws = [roll, 0.5]
+    return chooseMove(board, 'medium0', () => draws.shift()!)
+  }
+  assert.deepEqual(at(0.50), [[1,0],[1,1]])
+  assert.deepEqual(at(0.899), [[1,0],[1,1]])
+  assert.notDeepEqual(at(0.90), [[1,0],[1,1]])
+})
+
+test('quatro níveis completam tabuleiros sem conexões inválidas', () => {
+  for (const level of ['easy','medium0','medium','hard'] as const) {
     let board = emptyBoard()
     let seed = 71
     const random = () => (seed = seed * 16807 % 2147483647) / 2147483647
@@ -80,7 +104,7 @@ test('fila, acionamento, repetição, captura, relatório privado e desconexão'
   const humanMove = (from: Point, to: Point) => rpc(human, 'submit_move', { id, from, to })
   const botMove = (count: number, [a,b]: Edge, roomId = id) => db.transaction(async tx => {
     await tx.exec('set local role service_role')
-    return (await tx.query("select submit_capbot_move($1,$2,$3,$4,'v2') as ok",
+    return (await tx.query("select submit_capbot_move($1,$2,$3,$4,'v3') as ok",
       [roomId, count, JSON.stringify(a), JSON.stringify(b)])).rows[0].ok
   })
   await humanMove([0,0],[1,0])
@@ -92,7 +116,8 @@ test('fila, acionamento, repetição, captura, relatório privado e desconexão'
   const jobs = (await db.query<any>('select * from net.jobs order by id')).rows
   assert.equal(jobs.length, 3)
   const { payload, headers } = jobs[2]
-  assert.equal(payload.difficulty, 'medium')
+  assert.equal(payload.difficulty, 'medium0')
+  assert.equal(payload.strategy, 'v3')
   assert.equal(payload.room_id, id)
   const applied: unknown[] = []
   const worker = createWorker('test', async (job, edge) => {
@@ -115,7 +140,7 @@ test('fila, acionamento, repetição, captura, relatório privado e desconexão'
     'select match_type, bot_difficulty, winner, end_reason, total_moves from match_stats.match_history where room_id = $1',
     [id])
   assert.deepEqual(history.rows, [{
-    match_type: 'BOT', bot_difficulty: 'medium', winner: 'P2', end_reason: 'resignation', total_moves: 4,
+    match_type: 'BOT', bot_difficulty: 'medium0', winner: 'P2', end_reason: 'resignation', total_moves: 4,
   }])
   assert.equal(await botMove(4, [[2,0],[2,1]]), false)
   const summary = (await db.query<any>('select * from capbot.performance')).rows[0]
@@ -159,4 +184,12 @@ test('fila, acionamento, repetição, captura, relatório privado e desconexão'
   assert.equal(Number(stats.completed_boards), 1)
   assert.equal(Number(stats.board_win_pct), 100)
   assert.equal(Number(stats.avg_bot_largest), 29)
+  await assert.rejects(rpc(human, 'join_ai_match', { level: 'invalid' }), /Invalid AI/)
+  for (const difficulty of ['easy','medium0','medium','hard']) {
+    const room = await rpc(human, 'join_ai_match', { difficulty })
+    assert.equal(await rpc(human, 'join_ai_match', { difficulty }), room)
+    assert.deepEqual((await db.query('select difficulty, strategy from capbot.games where room_id=$1', [room])).rows,
+      [{ difficulty, strategy: 'v3' }])
+    await rpc(human, 'resign_room', { id: room })
+  }
 })

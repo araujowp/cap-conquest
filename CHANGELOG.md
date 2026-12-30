@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.3.0] - 2026-12-30
+
+### Adicionado
+
+- Separada a entrada da tela inicial entre “Jogar online” e “Jogar contra IA”.
+- A seleção de IA oferece Capivara (Fácil), Rabisco (Médio 0, padrão), Sagaz (Médio) e Mister Dot (Difícil).
+- A estratégia v3 separa os dois níveis médios e mantém a v2 nas partidas em andamento.
+- Persistida a última dificuldade escolhida na sessão local do jogador.
+
 ## [3.2.0] - 2026-12-30
 
 ### Alterado

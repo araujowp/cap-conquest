@@ -57,7 +57,7 @@ button {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
-.panel > button {
+:is(.lobby-actions, .panel) > button {
   color: #ebf5ff;
   background: #1a283d;
   border: 1.5px solid #425672;
@@ -67,14 +67,34 @@ button {
   min-height: 44px;
   transition: background .2s, box-shadow .2s;
 }
-.panel > button:hover:not(:disabled), .panel > button.primary {
+:is(.lobby-actions, .panel) > button:hover:not(:disabled), :is(.lobby-actions, .panel) > button.primary {
   border-color: #54cbff;
   background: #153a56;
   box-shadow: 0 0 16px #32acff35;
 }
-.panel > button:active:not(:disabled) { transform: translateY(1px) }
+:is(.lobby-actions, .panel) > button:active:not(:disabled) { transform: translateY(1px) }
 button:disabled { cursor: default }
-.panel > button:disabled { opacity: .55 }
+:is(.lobby-actions, .panel) > button:disabled { opacity: .55 }
+.lobby-actions { display: grid; gap: 2.3cqw; width: 100% }
+.lobby-actions button { width: 100% }
+.difficulty-title { display: grid; gap: 1.3cqw; margin-bottom: 5cqw }
+.difficulty-title h1 { font-size: 6.2cqw }
+.difficulty-title p:last-child { font-size: max(14px, 3.5cqw) }
+.eyebrow { color: var(--pink); font-size: max(12px, 2.7cqw); font-weight: 700; letter-spacing: .12em; text-transform: uppercase }
+.difficulty-list { display: grid; gap: 2.6cqw; width: 100%; margin-bottom: 4cqw }
+.difficulty-card {
+  width: 100%; min-height: 68px; display: flex; align-items: center; gap: 3cqw; padding: 2.6cqw 3cqw;
+  color: #dcecff; text-align: left; background: #142238; border: 1.5px solid #344b67; border-radius: 2.6cqw;
+  transition: border-color .2s, background .2s, box-shadow .2s, transform .2s;
+}
+.difficulty-card:hover:not(:disabled), .difficulty-card.selected { border-color: var(--cyan); background: #17334b; box-shadow: 0 0 20px #35c9ff2e }
+.difficulty-card:active:not(:disabled) { transform: translateY(1px) }
+.difficulty-icon { width: 10cqw; color: var(--cyan); font-size: 8cqw; line-height: 1; text-align: center; text-shadow: 0 0 12px #43d9ff99 }
+.difficulty-card strong, .difficulty-card small { display: block }
+.difficulty-card strong { font-size: max(16px, 4cqw); color: #eff9ff }
+.difficulty-card small { margin-top: .7cqw; color: var(--soft); font-size: max(12px, 3cqw) }
+.difficulty-arrow { margin-left: auto; color: var(--cyan); font-size: 8cqw; line-height: 1 }
+.difficulty-tip { margin-bottom: 4cqw }
 button:focus-visible { outline: 2px solid white; outline-offset: 2px }
 
 .blue { --team: var(--blue); --rgb: 54 181 255 }

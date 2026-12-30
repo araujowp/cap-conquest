@@ -22,8 +22,9 @@ export async function database() {
   await db.exec(schema.replace('create extension if not exists pgcrypto;', ''))
   await db.exec(readFileSync('supabase/migrations/20261230100000_board_6x7.sql', 'utf8'))
   await db.exec(readFileSync('supabase/migrations/20261230120000_capbot_medium_v2.sql', 'utf8'))
+  await db.exec(readFileSync('supabase/migrations/20261230133000_ai_difficulty_choice.sql', 'utf8'))
   async function rpc(user: string, name: string, params: Record<string, unknown> = {}) {
-    const allowed = ['join_matchmaking','cancel_matchmaking','sync_room','submit_move','resign_room']
+    const allowed = ['join_matchmaking','join_ai_match','cancel_matchmaking','sync_room','submit_move','resign_room']
     if (!allowed.includes(name) || !users.includes(user)) throw new Error('RPC inválida')
     return db.transaction(async tx => {
       await tx.exec(`set local role authenticated; set local request.jwt.claim.sub = '${user}'`)
@@ -32,6 +33,7 @@ export async function database() {
       const query = `select * from public.${name}(${args})`
       const { rows } = await tx.query<any>(query, values)
       if (name === 'join_matchmaking') return rows
+      if (name === 'join_ai_match') return rows[0].join_ai_match
       if (name === 'sync_room') return rows[0].sync_room
       return JSON.parse(JSON.stringify(rows[0]))
     })

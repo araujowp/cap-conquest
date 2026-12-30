@@ -2,9 +2,10 @@ import { useGame } from './hooks/useGame'
 import { GameOver } from './components/GameOver/GameOver'
 import { Matchmaking } from './components/Matchmaking/Matchmaking'
 import { Match } from './pages/Match'
+import { AiDifficulty } from './components/AiDifficulty/AiDifficulty'
 
 export default function App() {
-  const { screen, player, room, now, offset, waitingSince, connection, message, busy, dispatch } = useGame()
+  const { screen, player, room, now, offset, waitingSince, connection, message, busy, aiDifficulty, dispatch } = useGame()
   const connected = connection === 'Conectado'
   const lobby = screen === 'search' || screen === 'idle'
   return (
@@ -17,7 +18,11 @@ export default function App() {
           {message && <button disabled={busy} onClick={() => dispatch('retry')}>Tentar novamente</button>}
         </>}
         {lobby && <Matchmaking searching={screen === 'search'} elapsed={now - offset - waitingSince}
-          connection={connection} busy={busy} onClick={() => dispatch(screen === 'search' ? 'cancel' : 'search')} />}
+          connection={connection} busy={busy} onClick={() => dispatch(screen === 'search' ? 'cancel' : 'search')}
+          onPlayAi={() => dispatch('open-ai')} />}
+        {screen === 'ai' && <AiDifficulty selected={aiDifficulty} busy={busy}
+          onSelect={difficulty => dispatch(`ai-${difficulty}`)}
+          onBack={() => dispatch('home')} />}
         {screen === 'match' && room && <Match room={room} player={player} now={now} connected={connected}
           busy={busy} onMove={dispatch} onResign={() => dispatch('resign')} />}
         {screen === 'result' && room && <GameOver room={room} player={player} busy={busy}

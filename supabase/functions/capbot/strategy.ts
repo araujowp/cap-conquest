@@ -1,8 +1,10 @@
 import { BLOCKED_CELLS, cellAt, HEIGHT, WIDTH, invalidMove, play, pointId, points } from '../../../src/game/rules.ts'
 import type { Board, Edge } from '../../../src/types/game.ts'
 
-export type Difficulty = 'easy' | 'medium' | 'hard'
-export const version = 'v2'
+import type { AiDifficulty } from '../../../src/types/game.ts'
+
+export type Difficulty = AiDifficulty
+export const version = 'v3'
 
 const lines: Edge[] = []
 for (const p of points) {
@@ -49,7 +51,7 @@ function capture(board: Board, edge: Edge) {
   return { next, size }
 }
 
-export function chooseMove(board: Board, level: Difficulty, random = Math.random): Edge | null {
+export function chooseMove(board: Board, level: Difficulty, random = Math.random, strategy = version): Edge | null {
   const moves = options(board)
   if (!moves.length) return null
   const pick = <T>(list: T[]) => list[Math.floor(random() * list.length)]
@@ -73,19 +75,26 @@ export function chooseMove(board: Board, level: Difficulty, random = Math.random
   if (captures.length) {
     const best = Math.max(...captures.map(m => m.value))
     const bestMoves = captures.filter(m => m.value === best)
-    if (level !== 'medium' || random() < 0.5) return pick(bestMoves).edge
-    return pick(captures).edge
+    if (strategy === 'v2' && level === 'medium' && random() >= 0.5) return pick(captures).edge
+    if (level === 'medium0' && bestMoves.length < captures.length && random() >= 0.5) {
+      return pick(captures.filter(m => m.value < best)).edge
+    }
+    return pick(bestMoves).edge
   }
-  if (level === 'easy') return pick(moves).edge
-  if (level === 'medium') {
+  if (level === 'easy') {
+    if (strategy === 'v2') return pick(moves).edge
+  } else if (level === 'medium0' || (strategy === 'v2' && level === 'medium')) {
     const ordered = [...new Set(moves.map(m => m.risk))].sort((a, b) => a - b)
     const lowest = moves.filter(m => m.risk === ordered[0])
     const second = ordered[1] === undefined ? lowest : moves.filter(m => m.risk === ordered[1])
     const roll = random()
-    if (roll < 0.15) return pick(moves).edge
+    if (strategy === 'v2') {
+      if (roll < 0.15) return pick(moves).edge
+      return pick(roll < 0.50 ? lowest : second).edge
+    }
     if (roll < 0.50) return pick(lowest).edge
-    return pick(second).edge
-  }
+    return pick(roll < 0.90 ? second : moves).edge
+  } else if (level === 'medium' && random() < 0.15) return pick(moves).edge
   const min = Math.min(...moves.map(m => m.risk))
   return pick(moves.filter(m => m.risk === min)).edge
 }

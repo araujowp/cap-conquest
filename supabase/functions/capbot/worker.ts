@@ -1,6 +1,8 @@
 import { chooseMove, version, type Difficulty } from './strategy.ts'
 import type { Board, Edge } from '../../../src/types/game.ts'
 
+import { difficulties } from '../../../src/types/game.ts'
+
 interface Job {
   room_id: string
   move_count: number
@@ -18,9 +20,10 @@ export function createWorker(secret: string, submit: (job: Job, edge: Edge) => P
     }
     try {
       const job: Job = await request.json()
-      if (job.strategy !== version || !['easy', 'medium', 'hard'].includes(job.difficulty) ||
+      if ((job.strategy !== version && job.strategy !== 'v2') || !difficulties.includes(job.difficulty) ||
+          (job.strategy === 'v2' && job.difficulty === 'medium0') ||
           job.move_count !== job.board.edges.length) return new Response(null, { status: 422 })
-      const edge = chooseMove(job.board, job.difficulty)
+      const edge = chooseMove(job.board, job.difficulty, Math.random, job.strategy)
       if (!edge) return new Response(null, { status: 409 })
       await sleep(800 + Math.floor(Math.random() * 1001))
       await submit(job, edge)

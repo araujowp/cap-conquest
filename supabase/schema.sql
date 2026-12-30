@@ -157,7 +157,7 @@ create table capbot.settings (
   singleton boolean primary key default true check (singleton),
   enabled boolean not null default false,
   wait_seconds integer not null default 3 check (wait_seconds between 1 and 300),
-  difficulty text not null default 'medium' check (difficulty in ('easy','medium','hard'))
+  difficulty text not null default 'medium0' check (difficulty in ('easy','medium0','medium','hard'))
 );
 insert into capbot.settings default values;
 
@@ -200,8 +200,8 @@ create trigger register_humans before insert on public.rooms
 
 create table capbot.games (
   room_id uuid primary key references public.rooms(id) on delete cascade,
-  difficulty text not null check (difficulty in ('easy','medium','hard')),
-  strategy text not null default 'v2',
+  difficulty text not null check (difficulty in ('easy','medium0','medium','hard')),
+  strategy text not null default 'v3',
   dispatched_at timestamptz,
   timeout_pending boolean not null default false
 );
@@ -231,6 +231,36 @@ begin
     values (v_entry.player_id, v_bot, clock_timestamp()) returning id into v_room;
   insert into capbot.games(room_id, difficulty) values (v_room, v_config.difficulty);
   update public.matchmaking_queue set status = 'matched', room_id = v_room where id = p_entry;
+end;
+$$;
+
+create or replace function public.join_ai_match(p_difficulty text)
+returns uuid language plpgsql security definer set search_path = pg_catalog as $$
+declare
+  v_player uuid := auth.uid();
+  v_bot uuid;
+  v_room uuid;
+begin
+  if v_player is null then raise exception 'Authentication required'; end if;
+  if p_difficulty is null or p_difficulty not in ('easy','medium0','medium','hard') then
+    raise exception using errcode = '22023', message = 'Invalid AI difficulty';
+  end if;
+  perform pg_advisory_xact_lock(173661, 1);
+  perform pg_advisory_xact_lock(hashtextextended(v_player::text, 0));
+  select id into v_room from public.rooms
+    where v_player in (player_one_id, player_two_id) and status in ('countdown','active')
+    order by created_at desc limit 1;
+  if found then return v_room; end if;
+  if not exists (select from capbot.settings where enabled) then
+    raise exception using errcode = '22023', message = 'AI disabled';
+  end if;
+  update public.matchmaking_queue set status = 'cancelled', updated_at = now()
+    where player_id = v_player and status = 'waiting';
+  insert into capbot.participants default values returning id into v_bot;
+  insert into public.rooms(player_one_id, player_two_id, created_at)
+    values (v_player, v_bot, clock_timestamp()) returning id into v_room;
+  insert into capbot.games(room_id, difficulty) values (v_room, p_difficulty);
+  return v_room;
 end;
 $$;
 
@@ -809,6 +839,7 @@ grant select on public.rooms to authenticated;
 grant select on public.moves to authenticated;
 
 revoke all on function public.join_matchmaking() from public, anon, authenticated;
+revoke all on function public.join_ai_match(text) from public, anon, authenticated;
 revoke all on function public.cancel_matchmaking() from public, anon, authenticated;
 revoke all on function public.keep_matchmaking_alive() from public, anon, authenticated;
 revoke all on function public.start_room(uuid) from public, anon, authenticated;
@@ -817,6 +848,7 @@ revoke all on function public.resign_room(uuid) from public, anon, authenticated
 revoke all on function public.submit_move(uuid, jsonb, jsonb) from public, anon, authenticated;
 
 grant execute on function public.join_matchmaking() to authenticated;
+grant execute on function public.join_ai_match(text) to authenticated;
 grant execute on function public.cancel_matchmaking() to authenticated;
 grant execute on function public.keep_matchmaking_alive() to authenticated;
 grant execute on function public.start_room(uuid) to authenticated;
@@ -872,7 +904,7 @@ revoke all on match_stats.match_history from public, anon, authenticated;
 
 -- A versão é definida na criação da sala. Não atribuir a versão atual a salas antigas.
 alter table public.rooms add column game_version text;
-alter table public.rooms alter column game_version set default '3.1.0';
+alter table public.rooms alter column game_version set default '3.3.0';
 
 -- A mesma consulta serve para importar o histórico e registrar uma nova partida.
 create view match_stats.finished_matches as

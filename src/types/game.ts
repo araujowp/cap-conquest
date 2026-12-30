@@ -32,3 +32,6 @@ export interface Room {
 }
 
 export type Connection = 'Conectado' | 'Reconectando...' | 'Desconectado'
+export const difficulties = ['easy', 'medium0', 'medium', 'hard'] as const
+export type AiDifficulty = typeof difficulties[number]
+export type MatchMode = 'online' | 'ai'

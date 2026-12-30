@@ -4,10 +4,10 @@ import { explain, findOpponent, leaveQueue, resign, sendMove, synchronize, watch
 import { countdownEnd, milliseconds } from '../game/clock'
 import { invalidMove } from '../game/rules'
 import { playTurnSound } from '../services/turnSound'
-import type { Connection, Edge, Room } from '../types/game'
+import type { AiDifficulty, Connection, Edge, MatchMode, Room } from '../types/game'
 
 interface State {
-  screen: 'loading' | 'search' | 'idle' | 'match' | 'result'
+  screen: 'loading' | 'search' | 'idle' | 'ai' | 'match' | 'result'
   player: string
   room: Room | null
   connection: Connection
@@ -15,12 +15,17 @@ interface State {
   waitingSince: number
   busy: boolean
   message: string
+  aiDifficulty: AiDifficulty
+  mode: MatchMode
 }
 
-type Action = 'cancel' | 'search' | 'home' | 'retry' | 'resign' | Edge
+type Action = 'cancel' | 'search' | 'home' | 'open-ai' | 'retry' | 'resign' |
+  `ai-${AiDifficulty}` | Edge
 const initial: State = {
   screen: 'loading', player: '', room: null, connection: 'Reconectando...',
   offset: 0, waitingSince: 0, busy: false, message: '',
+  aiDifficulty: (localStorage.getItem('cap-conquest-ai-difficulty') as AiDifficulty) || 'medium0',
+  mode: 'online',
 }
 
 // Uma fila local serializa RPCs. Um evento durante uma consulta solicita nova
@@ -110,6 +115,19 @@ function connect(render: (state: State) => void) {
       update({ room: null, screen: 'idle', waitingSince: 0, connection: 'Conectado', message: '' })
       return
     }
+    if (action === 'home' && state.screen === 'ai') {
+      update({ screen: 'idle', message: '' })
+      return
+    }
+    if (action === 'open-ai' && state.screen === 'idle') {
+      update({ screen: 'ai', mode: 'ai', message: '' })
+      return
+    }
+    if (typeof action === 'string' && action.startsWith('ai-') && state.screen === 'ai') {
+      const difficulty = action.slice(3) as AiDifficulty
+      localStorage.setItem('cap-conquest-ai-difficulty', difficulty)
+      update({ aiDifficulty: difficulty, mode: 'ai', screen: 'search', waitingSince: Date.now(), message: '' })
+    }
     if (action === 'cancel' && state.screen === 'search') {
       await leaveQueue()
       // O pareamento pode ter vencido a corrida contra o cancelamento.
@@ -117,10 +135,17 @@ function connect(render: (state: State) => void) {
       return
     }
     if (action === 'search' && ['idle', 'result'].includes(state.screen)) {
-      update({ room: null, screen: 'search', waitingSince: Date.now(), message: '' })
+      update({ room: null, mode: state.screen === 'result' ? state.mode : 'online', screen: 'search', waitingSince: Date.now(), message: '' })
     }
     if (state.screen === 'search') {
-      const id = await findOpponent()
+      let id
+      try {
+        id = await findOpponent(state.mode === 'ai' ? state.aiDifficulty : undefined)
+      } catch (error) {
+        if ((error as { message?: string }).message !== 'AI disabled') throw error
+        update({ screen: 'ai', message: 'IA indisponível no momento.', connection: 'Conectado' })
+        return
+      }
       if (id) await sync(id)
       else update({ connection: 'Conectado', message: '' })
       return

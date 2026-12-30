@@ -9,9 +9,10 @@ interface Props {
   connection: Connection
   busy: boolean
   onClick: () => void
+  onPlayAi: () => void
 }
 
-export function Matchmaking({ searching, elapsed, connection, busy, onClick }: Props) {
+export function Matchmaking({ searching, elapsed, connection, busy, onClick, onPlayAi }: Props) {
   return (
     <>
       <header className="lobby-title">
@@ -41,7 +42,10 @@ export function Matchmaking({ searching, elapsed, connection, busy, onClick }: P
         {searching && <div className="elapsed">Tempo de espera: {formatTime(elapsed)}</div>}
       </div>
       <p className="tip">Dica: conecte pontos adjacentes para fechar áreas.<br />Vence a maior área total!</p>
-      <button disabled={busy} onClick={onClick}>{searching ? 'Cancelar busca' : 'Jogar'}</button>
+      {searching ? <button disabled={busy} onClick={onClick}>Cancelar busca</button> : <div className="lobby-actions">
+        <button disabled={busy} className="primary" onClick={onClick}>Jogar online</button>
+        <button disabled={busy} onClick={onPlayAi}>Jogar contra IA</button>
+      </div>}
     </>
   )
 }

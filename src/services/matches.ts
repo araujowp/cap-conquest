@@ -1,5 +1,5 @@
 import { supabase } from './supabase'
-import type { Edge, Room } from '../types/game'
+import type { AiDifficulty, Edge, Room } from '../types/game'
 
 async function rpc<T>(name: string, args: Record<string, unknown> = {}) {
   const { data, error } = await supabase().rpc(name, args)
@@ -7,7 +7,8 @@ async function rpc<T>(name: string, args: Record<string, unknown> = {}) {
   return data as T
 }
 
-export async function findOpponent() {
+export async function findOpponent(difficulty?: AiDifficulty) {
+  if (difficulty) return rpc<string>('join_ai_match', { p_difficulty: difficulty })
   const [entry] = await rpc<{ room_id: string | null }[]>('join_matchmaking')
   return entry.room_id
 }

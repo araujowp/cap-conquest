@@ -100,16 +100,19 @@ Execute no SQL Editor com acesso administrativo. As mudanças afetam novas parti
 
 ```sql
 select * from capbot.settings;
-update capbot.settings set difficulty = 'medium', wait_seconds = 3;
+update capbot.settings set difficulty = 'medium0', wait_seconds = 3;
 -- Para interromper novas partidas contra o bot, use a linha abaixo.
 -- update capbot.settings set enabled = false;
 ```
 
 | Nível | Decisão |
 |---|---|
-| `easy` | Escolhe ao acaso em 75% dos turnos. Nos demais, aproveita capturas disponíveis. |
-| `medium` | Sem previsão de sequência: com captura, prioriza a melhor em 50% dos turnos; sem captura, escolhe o menor risco em 50%, o segundo menor risco em 35% e aleatoriamente em 15%. |
-| `hard` | Avalia outra captura na mesma sequência e minimiza as oportunidades de resposta quando passa a vez. |
+| Capivara (`easy`) | 75% de jogadas aleatórias. Nos outros 25%, prioriza a maior captura ou o menor risco. |
+| Rabisco (`medium0`, padrão) | Com opções de tamanhos diferentes, 50% para a maior captura e 50% para uma menor. Sem captura, 50% menor risco, 40% segundo menor e 10% aleatória. |
+| Sagaz (`medium`) | Sempre prioriza a maior captura. Sem captura, 85% menor risco e 15% aleatória. |
+| Mister Dot (`hard`) | Considera mais uma captura na sequência. Sem captura, escolhe o menor risco. |
+
+A escolha direta de IA cria uma partida com o perfil selecionado. Na fila online, Rabisco é o adversário padrão quando falta uma pessoa. Se houver um único grau de risco, ele também vale como segundo menor.
 
 A [estratégia](supabase/functions/capbot/strategy.ts) compartilha as regras TypeScript com o jogo. Ao trocar o algoritmo, atualize o identificador de versão na função e o padrão de `capbot.games.strategy` em uma migração. Preserve o suporte às versões ainda em jogo ou suspenda novos pareamentos e aguarde o fim das salas antigas antes de publicar.
 
