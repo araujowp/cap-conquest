@@ -90,11 +90,8 @@ button:disabled { cursor: default }
 .difficulty-card:hover:not(:disabled), .difficulty-card.selected { border-color: var(--cyan); background: #17334b; box-shadow: 0 0 20px #35c9ff2e }
 .difficulty-card:active:not(:disabled) { transform: translateY(1px) }
 .difficulty-icon { width: 10cqw; color: var(--cyan); font-size: 8cqw; line-height: 1; text-align: center; text-shadow: 0 0 12px #43d9ff99 }
-.difficulty-card strong, .difficulty-card small { display: block }
 .difficulty-card strong { font-size: max(16px, 4cqw); color: #eff9ff }
-.difficulty-card small { margin-top: .7cqw; color: var(--soft); font-size: max(12px, 3cqw) }
 .difficulty-arrow { margin-left: auto; color: var(--cyan); font-size: 8cqw; line-height: 1 }
-.difficulty-tip { margin-bottom: 4cqw }
 button:focus-visible { outline: 2px solid white; outline-offset: 2px }
 
 .blue { --team: var(--blue); --rgb: 54 181 255 }
