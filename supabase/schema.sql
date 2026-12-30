@@ -12,7 +12,7 @@ create table public.rooms (
   player_two_id uuid references auth.users(id) on delete restrict,
   status public.room_status not null default 'countdown',
   board_state jsonb not null default jsonb_build_object(
-    'rows', 7,
+    'rows', 6,
     'columns', 7,
     'edges', '[]'::jsonb,
     'blockedPoints', '[]'::jsonb,
@@ -435,11 +435,11 @@ set search_path = pg_catalog
 as $$
   with recursive passages as (
     select r * 6 + c as cell, side.neighbor
-    from generate_series(0, 5) as rows_(r)
+    from generate_series(0, 4) as rows_(r)
     cross join generate_series(0, 5) as cols_(c)
     cross join lateral (values
       (case when r > 0 then (r-1)*6+c end, r,c,r,c+1),
-      (case when r < 5 then (r+1)*6+c end, r+1,c,r+1,c+1),
+      (case when r < 4 then (r+1)*6+c end, r+1,c,r+1,c+1),
       (case when c > 0 then r*6+c-1 end, r,c,r+1,c),
       (case when c < 5 then r*6+c+1 end, r,c+1,r+1,c+1)
     ) as side(neighbor,r1,c1,r2,c2)
@@ -534,7 +534,7 @@ begin
   v_from_r := (p_from->>0)::integer; v_from_c := (p_from->>1)::integer;
   v_to_r := (p_to->>0)::integer; v_to_c := (p_to->>1)::integer;
   if v_from_r is null or v_to_r is null or v_from_c is null or v_to_c is null
-     or v_from_r not between 0 and 6 or v_to_r not between 0 and 6
+     or v_from_r not between 0 and 5 or v_to_r not between 0 and 5
      or v_from_c not between 0 and 6 or v_to_c not between 0 and 6
      or abs(v_from_r - v_to_r) + abs(v_from_c - v_to_c) <> 1 then
     raise exception using errcode = '22023', message = 'Only adjacent horizontal or vertical moves are allowed';
@@ -588,7 +588,7 @@ begin
     -- Um ponto interno não toca nenhuma célula ainda aberta.
     v_room.board_state := jsonb_set(v_room.board_state, '{blockedPoints}', (
       select coalesce(jsonb_agg(jsonb_build_array(r,c) order by r,c), '[]'::jsonb)
-      from generate_series(1,5) as rows_(r)
+      from generate_series(1,4) as rows_(r)
       cross join generate_series(1,5) as cols_(c)
       where not (v_after && array[(r-1)*6+c-1, (r-1)*6+c, r*6+c-1, r*6+c])
     ));
@@ -887,7 +887,7 @@ select r.id as room_id, r.created_at, r.started_at, r.finished_at,
        r.player_one_time_ms, r.player_two_time_ms,
        case r.winner_id when r.player_one_id then 'P1' when r.player_two_id then 'P2' end as winner,
        r.end_reason,
-       case when r.board_state->>'columns' = '7' then r.game_version end as game_version
+       case when r.board_state->>'rows' = '6' and r.board_state->>'columns' = '7' then r.game_version end as game_version
 from public.rooms r
 left join capbot.games g on g.room_id = r.id
 cross join lateral (

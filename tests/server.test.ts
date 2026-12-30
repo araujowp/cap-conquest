@@ -65,6 +65,7 @@ test('fila, turnos, capturas, prazo e revanche com RPCs do PostgreSQL', async t 
   assert.equal((await rpc(b, 'resign_room', { id: next })).end_reason, 'timeout')
   await db.exec(readFileSync('supabase/migrations/20261229150000_release_v3_board_rules.sql','utf8'))
   await db.exec(readFileSync('supabase/migrations/20261229160000_neutral_border.sql','utf8'))
+  await db.exec(readFileSync('supabase/migrations/20261230100000_board_6x7.sql','utf8'))
   assert.equal(await join(b), null)
   const finalId = await join(a)
   await db.exec("update rooms set created_at = now() - interval '4 seconds' where status = 'countdown'")
@@ -72,15 +73,15 @@ test('fila, turnos, capturas, prazo e revanche com RPCs do PostgreSQL', async t 
   await assert.rejects(move(finalRoom.current_player_id, finalId, [[3,3],[2,3]]), /Neutral border/)
   const perimeter: Point[] = []
   for (let x = 0; x < 6; x++) perimeter.push([x,0])
-  for (let y = 0; y < 6; y++) perimeter.push([6,y])
-  for (let x = 6; x > 0; x--) perimeter.push([x,6])
-  for (let y = 6; y >= 0; y--) perimeter.push([0,y])
+  for (let y = 1; y < 7; y++) perimeter.push([5,y])
+  for (let x = 4; x >= 0; x--) perimeter.push([x,6])
+  for (let y = 5; y >= 0; y--) perimeter.push([0,y])
   for (let i = 1; i < perimeter.length; i++) {
     finalRoom = await move(finalRoom.current_player_id, finalId, [perimeter[i-1], perimeter[i]])
   }
   assert.equal(finalRoom.end_reason, 'score')
   assert.equal(finalRoom.winner_id, a)
-  assert.deepEqual(finalRoom.score_two, { largestArea: 35, totalArea: 35 })
+  assert.deepEqual(finalRoom.score_two, { largestArea: 29, totalArea: 29 })
   assert.equal(finalRoom.turn_deadline, null)
   await db.transaction(async tx => {
     await tx.exec(`set local role authenticated; set local request.jwt.claim.sub = '${stranger}'`)

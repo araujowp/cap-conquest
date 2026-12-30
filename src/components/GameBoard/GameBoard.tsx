@@ -147,11 +147,11 @@ export function GameBoard({ room, player, disabled, onMove }: Props) {
     [pointAt(selected), pointAt(hover)] : null
   return (
     <div className={'board ' + color + (disabled ? ' disabled' : '')} role="group"
-      aria-label="Tabuleiro de 7 por 7 pontos. As bordas brancas da célula com X já estão ocupadas." aria-disabled={disabled}
+      aria-label="Tabuleiro de 6 por 7 pontos. As bordas brancas da célula com X já estão ocupadas." aria-disabled={disabled}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={reset}
       onLostPointerCapture={() => { if (drag.current) reset() }}
       onKeyDown={e => { if (e.key === 'Escape') reset() }}>
-      <svg viewBox="-.5 -.5 7 7" preserveAspectRatio="none" aria-hidden="true">
+      <svg viewBox={`-.5 -.5 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
         <Drawing room={room} player={player} />
         {!disabled && selected !== null && (
           <g className={preview && invalidMove(board, ...preview) ? 'invalid' : ''}>

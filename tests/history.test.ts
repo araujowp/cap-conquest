@@ -12,7 +12,7 @@ test('histórico privado inclui a última jogada e preserva um registro por part
     // A mesma ordem de gravação da RPC de jogada.
     await tx.query(`update rooms set status = 'finished', winner_id = player_one_id,
       started_at = now() - interval '25 seconds', finished_at = now(), end_reason = 'score',
-      score_one = '{"totalArea":35}' where id = $1`, [room.id])
+      score_one = '{"totalArea":29}' where id = $1`, [room.id])
     await tx.query(`insert into moves(room_id, move_number, player_id, from_point, to_point, resulting_board_state)
       values ($1,1,$2,'[0,0]','[0,1]','{}')`, [room.id, a])
   })
@@ -21,9 +21,9 @@ test('histórico privado inclui a última jogada e preserva um registro por part
   assert.equal(rows.length, 1)
   const log = rows[0]
   assert.equal(log.match_type, 'PVP')
-  assert.equal(log.game_version, '3.0.3')
+  assert.equal(log.game_version, '3.0.4')
   assert.equal(log.winner, 'P1')
-  assert.equal(log.player_one_area, 35)
+  assert.equal(log.player_one_area, 29)
   assert.equal(Number(log.duration_seconds), 25)
   assert.deepEqual([log.total_moves, log.player_one_moves, log.player_two_moves], [1, 1, 0])
   for (const role of ['anon', 'authenticated']) {

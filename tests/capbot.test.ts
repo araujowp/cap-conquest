@@ -33,7 +33,7 @@ test('três níveis completam tabuleiros sem conexões inválidas', () => {
       board = result.board
       if (result.finished) break
     }
-    assert.equal(board.regions.flatMap(r => r.cells).length, 35)
+    assert.equal(board.regions.flatMap(r => r.cells).length, 29)
     assert.equal(chooseMove(board, level), null)
   }
 })
@@ -148,9 +148,9 @@ test('fila, acionamento, repetição, captura, relatório privado e desconexão'
   await db.exec("update rooms set created_at = now() - interval '4 seconds' where status = 'countdown'")
   const path: Point[] = []
   for (let x = 0; x < 6; x++) path.push([x,0])
-  for (let y = 0; y < 6; y++) path.push([6,y])
-  for (let x = 6; x > 0; x--) path.push([x,6])
-  for (let y = 6; y >= 0; y--) path.push([0,y])
+  for (let y = 1; y < 7; y++) path.push([5,y])
+  for (let x = 4; x >= 0; x--) path.push([x,6])
+  for (let y = 5; y >= 0; y--) path.push([0,y])
   for (let i = 1; i < path.length; i++) {
     const [from, to] = [path[i-1],path[i]]
     if (i % 2) await rpc(human, 'submit_move', { id: scored, from, to })
@@ -159,5 +159,5 @@ test('fila, acionamento, repetição, captura, relatório privado e desconexão'
   const stats = (await db.query<any>("select * from capbot.performance where difficulty = 'medium'")).rows[0]
   assert.equal(Number(stats.completed_boards), 1)
   assert.equal(Number(stats.board_win_pct), 100)
-  assert.equal(Number(stats.avg_bot_largest), 35)
+  assert.equal(Number(stats.avg_bot_largest), 29)
 })

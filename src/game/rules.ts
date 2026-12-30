@@ -1,6 +1,6 @@
 import type { Board, Edge, Point, Region, Score } from '../types/game.ts'
 
-export const WIDTH = 7
+export const WIDTH = 6
 export const HEIGHT = 7
 const stride = HEIGHT - 1
 const area = (WIDTH - 1) * stride
