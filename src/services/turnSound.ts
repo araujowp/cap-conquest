@@ -1,4 +1,5 @@
 import areaCaptureUrl from '../assets/audio/area-capture.wav'
+import countdownTickUrl from '../assets/audio/countdown-tick.wav'
 import defeatUrl from '../assets/audio/defeat.wav'
 import invalidMoveUrl from '../assets/audio/invalid-move.wav'
 import matchStartUrl from '../assets/audio/match-start.wav'
@@ -7,14 +8,14 @@ import turnClockUrl from '../assets/audio/turn-clock.wav'
 import validMoveUrl from '../assets/audio/valid-move.wav'
 import victoryUrl from '../assets/audio/victory.wav'
 
-export type SoundName = 'areaCapture' | 'defeat' | 'invalidMove' | 'matchStart' |
+export type SoundName = 'areaCapture' | 'countdownTick' | 'defeat' | 'invalidMove' | 'matchStart' |
   'timerWarning' | 'turnClock' | 'validMove' | 'victory'
 export interface SoundSettings { enabled: boolean; volume: number }
 
 const SETTINGS_KEY = 'cap-conquest-sound-settings'
 const ONCE_KEY = 'cap-conquest-sound-events'
 const urls: Record<SoundName, string> = {
-  areaCapture: areaCaptureUrl, defeat: defeatUrl, invalidMove: invalidMoveUrl,
+  areaCapture: areaCaptureUrl, countdownTick: countdownTickUrl, defeat: defeatUrl, invalidMove: invalidMoveUrl,
   matchStart: matchStartUrl, timerWarning: timerWarningUrl, turnClock: turnClockUrl,
   validMove: validMoveUrl, victory: victoryUrl,
 }
@@ -82,6 +83,10 @@ export function setSoundVolume(volume: number) {
 export function playValidMove() { play('validMove') }
 export function playAreaCapture() { play('areaCapture') }
 export function playInvalidMove() { play('invalidMove') }
+export function playCountdownTick(roomId: string, count: number) {
+  if (count < 1 || count > 3 || !canPlay()) return
+  if (onceKey(`countdown:${roomId}:${count}`)) play('countdownTick')
+}
 export function playMatchStart(roomId: string) {
   if (canPlay() && onceKey(`start:${roomId}`)) {
     matchStartPlayback.set(roomId, playUntilEnded('matchStart'))

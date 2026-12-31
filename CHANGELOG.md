@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.4.6] - 2026-12-31
+
+### Adicionado
+
+- Adicionado `countdown-tick.wav`, reproduzido uma vez em cada etapa 3, 2 e 1 da contagem regressiva após o pareamento.
+
 ## [3.4.5] - 2026-12-31
 
 ### Corrigido

@@ -3,7 +3,7 @@ import { identify } from '../services/supabase'
 import { explain, findOpponent, leaveQueue, resign, sendMove, synchronize, watchRoom } from '../services/matches'
 import { countdownEnd, milliseconds } from '../game/clock'
 import { invalidMove } from '../game/rules'
-import { enableAudio, playAreaCapture, playGameResult, playInvalidMove, playMatchStart, playValidMove, stopTurnClock, syncTurnClock } from '../services/turnSound'
+import { enableAudio, playAreaCapture, playCountdownTick, playGameResult, playInvalidMove, playMatchStart, playValidMove, stopTurnClock, syncTurnClock } from '../services/turnSound'
 import type { AiDifficulty, Connection, Edge, MatchMode, Room } from '../types/game'
 
 interface State {
@@ -281,6 +281,10 @@ export function useGame() {
     if (!room) {
       stopTurnClock()
       return
+    }
+    if (state.screen === 'match' && room.status === 'countdown') {
+      const countdown = Math.max(0, Math.ceil((countdownEnd(room) - (now + state.offset)) / 1000))
+      playCountdownTick(room.id, countdown)
     }
     if (state.screen === 'match' && room.status === 'active') {
       const turn = `${room.id}:${room.current_player_id}:${room.turn_started_at ?? ''}`
