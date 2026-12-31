@@ -148,6 +148,21 @@ function connect(render: (state: State) => void) {
       if (!await sync()) update({ screen: 'idle' })
       return
     }
+    if (action === 'search' && state.screen === 'result' && state.mode === 'ai') {
+      // A revanche de uma partida contra a IA mantém o mesmo bot e não entra
+      // na fila de jogadores humanos.
+      try {
+        const id = await findOpponent(state.aiDifficulty)
+        await sync(id)
+      } catch (error) {
+        if ((error as { message?: string }).message === 'AI disabled') {
+          update({ screen: 'ai', message: 'IA indisponível no momento.', connection: 'Conectado' })
+          return
+        }
+        throw error
+      }
+      return
+    }
     if (action === 'search' && ['idle', 'result'].includes(state.screen)) {
       update({ room: null, mode: state.screen === 'result' ? state.mode : 'online', screen: 'search', waitingSince: Date.now(), message: '' })
     }
