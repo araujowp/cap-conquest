@@ -132,7 +132,7 @@ function connect(render: (state: State) => void) {
         // Partidas contra a IA não passam pela fila de matchmaking humano.
         // Crie a sala agora e abra diretamente a contagem regressiva.
         const id = await findOpponent(difficulty)
-        await sync(id)
+        if (id) await sync(id)
       } catch (error) {
         if ((error as { message?: string }).message === 'AI disabled') {
           update({ screen: 'ai', message: 'IA indisponível no momento.', connection: 'Conectado' })
@@ -153,7 +153,7 @@ function connect(render: (state: State) => void) {
       // na fila de jogadores humanos.
       try {
         const id = await findOpponent(state.aiDifficulty)
-        await sync(id)
+        if (id) await sync(id)
       } catch (error) {
         if ((error as { message?: string }).message === 'AI disabled') {
           update({ screen: 'ai', message: 'IA indisponível no momento.', connection: 'Conectado' })

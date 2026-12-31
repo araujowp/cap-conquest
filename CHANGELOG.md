@@ -7,6 +7,7 @@
 - A seleção de um bot inicia a sala diretamente contra a IA escolhida, sem exibir ou processar a fila de matchmaking.
 - O botão **Jogar novamente** em partidas contra a IA mantém a dificuldade do bot e inicia outra sala diretamente contra ele.
 - A etapa **Já!** da contagem regressiva também reproduz `countdown-tick.wav` uma única vez.
+- Em partidas contra IA, o placar e a indicação de turno exibem o nome do bot escolhido no lugar de **Adversário**.
 
 ## [3.4.6] - 2026-12-31
 

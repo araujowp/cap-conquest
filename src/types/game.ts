@@ -35,3 +35,9 @@ export type Connection = 'Conectado' | 'Reconectando...' | 'Desconectado'
 export const difficulties = ['easy', 'medium0', 'medium', 'hard'] as const
 export type AiDifficulty = typeof difficulties[number]
 export type MatchMode = 'online' | 'ai'
+export const aiNames: Record<AiDifficulty, string> = {
+  easy: 'Capivara',
+  medium0: 'Rabisco',
+  medium: 'Sagaz',
+  hard: 'Mister Dot',
+}

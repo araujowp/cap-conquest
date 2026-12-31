@@ -5,9 +5,9 @@ import { countdownEnd, milliseconds } from '../game/clock'
 import type { Edge, Room } from '../types/game'
 import { playInvalidMove } from '../services/turnSound'
 
-export function Match({ room, player, now, busy, connected, onMove, onResign }: {
+export function Match({ room, player, now, busy, connected, onMove, onResign, opponentName }: {
   room: Room; player: string; now: number; busy: boolean; connected: boolean
-  onMove: (edge: Edge) => void; onResign: () => void
+  onMove: (edge: Edge) => void; onResign: () => void; opponentName?: string
 }) {
   const starting = room.status === 'countdown'
   const turn = room.current_player_id ?? room.player_one_id
@@ -18,9 +18,9 @@ export function Match({ room, player, now, busy, connected, onMove, onResign }: 
   return (
     <>
       <h2 className="turn" aria-live="polite">
-        {starting ? 'Partida encontrada' : <>Vez de: <strong className={color}>{mine ? 'Você' : 'Adversário'}</strong></>}
+        {starting ? 'Partida encontrada' : <>Vez de: <strong className={color}>{mine ? 'Você' : opponentName ?? 'Adversário'}</strong></>}
       </h2>
-      <Scoreboard room={room} player={player} now={now} />
+      <Scoreboard room={room} player={player} now={now} opponentName={opponentName} />
       <div className={'playfield' + (!mine && !starting ? ' waiting-turn' : '')}>
         <GameBoard room={room} player={player} disabled={!mine || !connected || busy || !left || starting}
           onMove={onMove} onInvalid={playInvalidMove} />
