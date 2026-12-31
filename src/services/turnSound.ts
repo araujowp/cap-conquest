@@ -84,7 +84,9 @@ export function playValidMove() { play('validMove') }
 export function playAreaCapture() { play('areaCapture') }
 export function playInvalidMove() { play('invalidMove') }
 export function playCountdownTick(roomId: string, count: number) {
-  if (count < 1 || count > 3 || !canPlay()) return
+  // O valor 0 corresponde ao texto "Já!" exibido no instante em que a
+  // contagem termina; ele também deve emitir o aviso sonoro uma única vez.
+  if (count < 0 || count > 3 || !canPlay()) return
   if (onceKey(`countdown:${roomId}:${count}`)) play('countdownTick')
 }
 export function playMatchStart(roomId: string) {
