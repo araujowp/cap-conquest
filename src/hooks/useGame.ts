@@ -3,7 +3,7 @@ import { identify } from '../services/supabase'
 import { explain, findOpponent, leaveQueue, resign, sendMove, synchronize, watchRoom } from '../services/matches'
 import { countdownEnd, milliseconds } from '../game/clock'
 import { invalidMove } from '../game/rules'
-import { playTurnSound } from '../services/turnSound'
+import { enableAudio, playAreaCapture, playGameResult, playInvalidMove, playMatchStart, playValidMove, stopTurnClock, syncTurnClock } from '../services/turnSound'
 import type { AiDifficulty, Connection, Edge, MatchMode, Room } from '../types/game'
 
 interface State {
@@ -110,6 +110,7 @@ function connect(render: (state: State) => void) {
       if (await sync() || stopped) return
       update({ screen: 'idle', waitingSince: 0 })
     }
+    if (action === 'search' || action === 'open-ai' || (typeof action === 'string' && action.startsWith('ai-'))) enableAudio()
     if (action === 'home' && state.screen === 'result') {
       disconnect()
       update({ room: null, screen: 'idle', waitingSince: 0, connection: 'Conectado', message: '' })
@@ -161,9 +162,14 @@ function connect(render: (state: State) => void) {
       if (room.current_player_id !== player || state.connection !== 'Conectado' ||
           !milliseconds(room, player, Date.now() + offset) || invalidMove(room.board_state, ...action)) return
       try {
-        accept(await sendMove(room.id, action))
+        const before = room.board_state.regions.length
+        const next = await sendMove(room.id, action)
+        if (next.board_state.regions.length > before) playAreaCapture()
+        else playValidMove()
+        accept(next)
       } catch (error) {
         if (!['22023', '23505'].includes((error as { code: string }).code)) throw error
+        playInvalidMove()
         await sync(room.id)
         update({ message: 'Jogada indisponível. Confira o tabuleiro.' })
       }
@@ -272,12 +278,24 @@ export function useGame() {
   }, [])
   useEffect(() => {
     const room = state.room
-    if (state.screen !== 'match' || !room || room.status !== 'active' || room.current_player_id !== state.player) return
-    const turn = `${room.id}:${room.current_player_id}:${room.turn_started_at ?? ''}`
-    if (lastTurn.current !== turn) {
-      lastTurn.current = turn
-      playTurnSound()
+    if (!room) {
+      stopTurnClock()
+      return
     }
-  }, [state.screen, state.room, state.player])
+    if (state.screen === 'match' && room.status === 'active') {
+      const turn = `${room.id}:${room.current_player_id}:${room.turn_started_at ?? ''}`
+      if (lastTurn.current !== turn) {
+        lastTurn.current = turn
+        playMatchStart(room.id)
+      }
+      syncTurnClock(room.id, turn, room.current_player_id === state.player,
+        state.connection === 'Conectado', milliseconds(room, state.player, now + state.offset))
+    } else {
+      stopTurnClock()
+    }
+    if (state.screen === 'result' && room.status === 'finished') {
+      playGameResult(room.id, room.winner_id ? room.winner_id === state.player : null)
+    }
+  }, [state.screen, state.room, state.player, state.connection, now, state.offset])
   return { ...state, now: now + state.offset, dispatch: (action: Action) => session.current?.dispatch(action) }
 }

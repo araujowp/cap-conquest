@@ -16,8 +16,10 @@ export function GameOver({ room, player, again, onExit, busy }: {
       </header>
       <Scoreboard room={room} player={player} now={0} />
       <GameBoard room={room} player={player} disabled />
-      <button disabled={busy} className="primary" onClick={again}>Jogar novamente</button>
-      <button disabled={busy} onClick={onExit}>Sair</button>
+      <div className="result-actions">
+        <button disabled={busy} className="again-button" onClick={again}>Jogar novamente</button>
+        <button disabled={busy} className="exit-button" onClick={onExit}>Sair</button>
+      </div>
     </>
   )
 }

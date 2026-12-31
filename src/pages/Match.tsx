@@ -3,6 +3,7 @@ import { Scoreboard } from '../components/Scoreboard/Scoreboard'
 import { TurnTimer } from '../components/TurnTimer/TurnTimer'
 import { countdownEnd, milliseconds } from '../game/clock'
 import type { Edge, Room } from '../types/game'
+import { playInvalidMove } from '../services/turnSound'
 
 export function Match({ room, player, now, busy, connected, onMove, onResign }: {
   room: Room; player: string; now: number; busy: boolean; connected: boolean
@@ -21,12 +22,13 @@ export function Match({ room, player, now, busy, connected, onMove, onResign }: 
       </h2>
       <Scoreboard room={room} player={player} now={now} />
       <div className={'playfield' + (!mine && !starting ? ' waiting-turn' : '')}>
-        <GameBoard room={room} player={player} disabled={!mine || !connected || busy || !left || starting} onMove={onMove} />
+        <GameBoard room={room} player={player} disabled={!mine || !connected || busy || !left || starting}
+          onMove={onMove} onInvalid={playInvalidMove} />
         {!mine && !starting && <div className="waiting-turn-label" role="status">Aguardando sua vez</div>}
         {starting && <div role="status" className="countdown">Começa em<b>{countdown || 'Já!'}</b></div>}
       </div>
       <TurnTimer ms={left} color={color} />
-      <button disabled={busy || !connected} onClick={onResign}>Sair e desistir</button>
+      <button disabled={busy || !connected} onClick={onResign}>Desistir</button>
     </>
   )
 }

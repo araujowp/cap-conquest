@@ -148,6 +148,51 @@
 .result h1 { font-size: 5.5cqw }
 .result header p { margin-top: 1cqw }
 .result .board { width: 95%; left: 0 }
+.result-actions {
+  display: grid;
+  gap: 2.5cqw;
+  width: 100%;
+  margin-top: 1cqw;
+}
+.result-actions > button { width: 100% }
+.result-actions .again-button,
+.result-actions .exit-button {
+  min-height: 44px;
+  border: max(1.5px, .48cqw) solid;
+  border-radius: 2.65cqw;
+  font-size: max(15px, 3.7cqw);
+  padding: 1.8cqw 3.6cqw;
+  transition: background .2s, border-color .2s, box-shadow .2s, transform .2s;
+}
+.result-actions .again-button {
+  border-color: rgb(54 181 255 / .85);
+  color: #ebfaff;
+  background: rgb(54 181 255 / .135);
+  box-shadow: 0 0 3.6cqw rgb(54 181 255 / .32), inset 0 0 2.8cqw rgb(54 181 255 / .17);
+}
+.result-actions .again-button:hover:not(:disabled) {
+  border-color: var(--blue);
+  background: rgb(54 181 255 / .23);
+  box-shadow: 0 0 4.5cqw rgb(54 181 255 / .45), inset 0 0 3.2cqw rgb(54 181 255 / .22);
+}
+.result-actions .exit-button {
+  border-color: rgb(255 60 91 / .85);
+  color: #fff0f3;
+  background: rgb(255 60 91 / .135);
+  box-shadow: 0 0 3.6cqw rgb(255 60 91 / .32), inset 0 0 2.8cqw rgb(255 60 91 / .17);
+}
+.result-actions .exit-button:hover:not(:disabled) {
+  border-color: var(--pink);
+  background: rgb(255 60 91 / .23);
+  box-shadow: 0 0 4.5cqw rgb(255 60 91 / .45), inset 0 0 3.2cqw rgb(255 60 91 / .22);
+}
+.result-actions > button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.result-actions > button:disabled {
+  cursor: default;
+  opacity: .55;
+}
 @media (max-height: 720px) and (orientation: portrait) {
   .panel { padding-block: 3cqw }
   .board { width: 96%; left: 0; margin-block: 2cqw }

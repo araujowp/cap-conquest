@@ -61,6 +61,20 @@ Preserve o fundo azul-escuro, o azul-ciano do jogador 1, o vermelho-rosado do jo
 
 Adapte dimensões e espaçamentos ao celular e ao desktop, mantendo a hierarquia visual, a legibilidade e as áreas de toque. Implemente os elementos com componentes interativos. Os textos de estado, tempos e placares das imagens são exemplos e devem refletir os dados reais da partida.
 
+## 4.2 Regras de som
+
+- Nenhum áudio deve ser reproduzido antes de o usuário realizar a primeira interação explícita, que ocorre ao clicar ou tocar em **Jogar online**, **Jogar contra IA** ou no botão equivalente de início da partida. Essa interação deve desbloquear o áudio no navegador, especialmente em dispositivos móveis.
+- Os sons devem ser reproduzidos somente após a confirmação do evento pelo servidor, nunca apenas pela tentativa local do jogador.
+- **Jogada válida:** reproduza `src/assets/audio/valid-move.wav` somente quando a jogada válida não fechar nenhuma área.
+- **Fechamento de área:** quando a jogada válida fechar uma ou mais áreas, não reproduza o som de jogada válida; reproduza somente `src/assets/audio/area-capture.wav` uma vez para aquela jogada, mesmo que várias áreas sejam capturadas.
+- **Jogada inválida:** reproduza `src/assets/audio/invalid-move.wav` quando o servidor rejeitar a conexão ou quando ela for inválida segundo as regras do tabuleiro.
+- **Início da partida:** reproduza `src/assets/audio/match-start.wav` depois da contagem regressiva de 3 segundos e somente uma vez por partida.
+- **Relógio da vez do jogador:** durante a vez do usuário, reproduza `src/assets/audio/turn-clock.wav` em volume baixo e controlado. O áudio deve parar imediatamente quando a vez terminar, a partida acabar ou o usuário deixar de estar conectado.
+- **Aviso de tempo acabando:** quando restarem 30 segundos ou menos no relógio do usuário, pare o `turn-clock.wav` e reproduza `src/assets/audio/timer-warning.wav` em volume reduzido. Os dois sons nunca podem tocar ao mesmo tempo.
+- **Vitória e derrota:** reproduza `src/assets/audio/victory.wav` ou `src/assets/audio/defeat.wav` somente uma vez, depois que o resultado final confirmado pelo servidor for exibido. Não repita o som ao reconectar ou ao receber eventos Realtime duplicados.
+- O volume padrão dos efeitos deve ser ajustável e iniciar entre 20% e 35%, com opção visível para ativar/desativar os sons. O `timer-warning.wav` deve iniciar aproximadamente em 25% ou 30% do volume geral.
+- Sons de importância crítica também devem ter indicação visual equivalente; o áudio nunca pode ser a única forma de comunicar uma jogada, o turno, o tempo ou o resultado.
+
 ## 5. Estrutura e Entregáveis
 1. **Banco de dados (`supabase/schema.sql`):** Tabelas (`matchmaking_queue`, `rooms`, `moves`), índices, políticas RLS e funções SQL (RPC) para pareamento, registro seguro de jogadas e verificação de timeout no servidor.
 2. **Motor de regras (`src/game/`):** Módulo desacoplado da UI responsável por validar conexões sem diagonais, detectar qualquer formato fechado no tabuleiro 7×7 com uma célula neutra bloqueada, identificar e bloquear pontos internos, calcular maior área única e área total e determinar o vencedor exclusivamente pela área total.
@@ -132,3 +146,6 @@ Mantenha cada arquivo no diretório correspondente à sua responsabilidade. Evit
 ## 6. Regras de Execução
 - Após implementar cada solicitação de alteração, execute os testes automatizados antes de concluir a solicitação. Se os testes falharem, corrija os problemas encontrados e execute-os novamente antes da entrega. Builds (`npm run build`) e instalações de pacotes continuam dependendo de autorização explícita.
 - Crie o projeto em etapas claras e apresente o resumo dos arquivos criados/alterados ao final de cada etapa.
+- Quando for nova versão preencher o changelog.md
+- Correções geram linhas de alteração no changelog.md
+- Correções geram novos commits. 

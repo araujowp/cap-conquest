@@ -8,6 +8,7 @@ type Props = {
   player?: string
   disabled: boolean
   onMove?: (edge: Edge) => void
+  onInvalid?: () => void
 }
 
 function coords([a, b]: Edge) {
@@ -69,7 +70,7 @@ function locate(e: PointerEvent<HTMLDivElement>): number | null {
   return x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT ? pointId([x, y]) : null
 }
 
-export function GameBoard({ room, player, disabled, onMove }: Props) {
+export function GameBoard({ room, player, disabled, onMove, onInvalid }: Props) {
   const [selected, select] = useState<number | null>(null)
   const [hover, setHover] = useState<number | null>(null)
   const [error, setError] = useState('')
@@ -104,7 +105,7 @@ export function GameBoard({ room, player, disabled, onMove }: Props) {
     }
     const pair: Edge = [pointAt(a), pointAt(b)]
     const reason = invalidMove(board, ...pair)
-    if (reason) setError(reason)
+    if (reason) { setError(reason); onInvalid?.() }
     else onMove?.(pair)
   }
 

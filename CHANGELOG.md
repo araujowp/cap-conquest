@@ -1,5 +1,59 @@
 # Changelog
 
+## [3.4.5] - 2026-12-31
+
+### Corrigido
+
+- Garantido que o som de início da partida termine antes de o som do relógio da vez começar.
+
+## [3.4.4] - 2026-12-31
+
+### Corrigido
+
+- Alinhada a grade da tela inicial à largura dos botões e reposicionado o radar para manter o círculo inteiro dentro da área da grade.
+
+## [3.4.3] - 2026-12-31
+
+### Corrigido
+
+- Compactado o layout da tela inicial para manter o botão **Jogar contra IA** totalmente visível e aproveitar melhor o espaço vertical disponível.
+
+## [3.4.2] - 2026-12-31
+
+### Corrigido
+
+- Ajustado o botão **Jogar novamente** para usar o mesmo padrão visual ciano do painel **Você**.
+- Ajustado o botão **Sair** para usar o mesmo padrão visual rosa do painel **Adversário**.
+
+## [3.4.1] - 2026-12-31
+
+### Corrigido
+
+- Renomeado o botão de saída da partida para **Desistir**.
+- Alterada a borda externa da tela de jogo para o tom vermelho/rosado do estado do adversário.
+
+## [3.4.0] - 2026-12-31
+
+### Adicionado
+
+- Adicionado som: `valid-move.wav` — reproduzido após uma jogada válida sem captura confirmada pelo servidor.
+- Adicionado som: `area-capture.wav` — reproduzido uma vez após uma jogada válida que fecha uma ou mais áreas.
+- Adicionado som: `invalid-move.wav` — reproduzido quando uma jogada é inválida no tabuleiro ou rejeitada pelo servidor.
+- Adicionado som: `match-start.wav` — reproduzido uma vez após a contagem regressiva de início da partida.
+- Adicionado som: `turn-clock.wav` — reproduzido em volume reduzido durante a vez do jogador.
+- Adicionado som: `timer-warning.wav` — reproduzido em loop durante a vez do jogador quando restam 30 segundos ou menos.
+- Adicionado som: `victory.wav` — reproduzido uma vez quando o jogador vence, após a confirmação do resultado pelo servidor.
+- Adicionado som: `defeat.wav` — reproduzido uma vez quando o jogador perde, após a confirmação do resultado pelo servidor.
+- Os sons de jogada, captura e resultado só são reproduzidos após confirmação do servidor; erros locais do tabuleiro também recebem feedback sonoro inválido.
+- O áudio é desbloqueado somente após a primeira ação explícita de início, com controle visível para ativar/desativar e ajustar o volume entre 20% e 100%.
+- O relógio sonoro é interrompido ao perder a vez, desconectar ou finalizar a partida; o aviso de tempo não toca junto com ele.
+- Eventos de início e resultado são deduplicados por partida para evitar repetição ao reconectar ou receber eventos Realtime duplicados.
+
+### Corrigido
+
+- O `timer-warning.wav` agora fica em loop durante toda a vez do jogador abaixo de 30 segundos e é interrompido ao terminar a jogada, perder a vez, desconectar ou finalizar a partida.
+- Os botões **Jogar novamente** e **Sair** da tela de resultado mantêm o estilo original, ocupam a largura disponível e ficam separados por espaçamento adequado; **Sair** usa um vermelho/rosa sóbrio inspirado na cor do adversário.
+
 ## [3.3.0] - 2026-12-30
 
 ### Adicionado

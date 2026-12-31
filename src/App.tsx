@@ -3,6 +3,7 @@ import { GameOver } from './components/GameOver/GameOver'
 import { Matchmaking } from './components/Matchmaking/Matchmaking'
 import { Match } from './pages/Match'
 import { AiDifficulty } from './components/AiDifficulty/AiDifficulty'
+import { SoundControl } from './components/SoundControl/SoundControl'
 
 export default function App() {
   const { screen, player, room, now, offset, waitingSince, connection, message, busy, aiDifficulty, dispatch } = useGame()
@@ -11,6 +12,7 @@ export default function App() {
   return (
     <main className={'shell ' + screen}>
       <section className="panel" aria-label="Cap-Conquest">
+        <SoundControl />
         {screen === 'loading' && <>
           <h1>Cap-Conquest</h1>
           <i className="spinner" />
