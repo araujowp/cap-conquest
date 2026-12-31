@@ -149,3 +149,4 @@ Mantenha cada arquivo no diretório correspondente à sua responsabilidade. Evit
 - Quando for nova versão preencher o changelog.md
 - Correções geram linhas de alteração no changelog.md
 - Correções geram novos commits. 
+- Não trocar de versão sem perguntar ou eu mandar.
