@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Corrigido
+
+- A seleção de um bot inicia a sala diretamente contra a IA escolhida, sem exibir ou processar a fila de matchmaking.
+
 ## [3.4.6] - 2026-12-31
 
 ### Adicionado

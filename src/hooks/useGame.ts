@@ -127,7 +127,20 @@ function connect(render: (state: State) => void) {
     if (typeof action === 'string' && action.startsWith('ai-') && state.screen === 'ai') {
       const difficulty = action.slice(3) as AiDifficulty
       localStorage.setItem('cap-conquest-ai-difficulty', difficulty)
-      update({ aiDifficulty: difficulty, mode: 'ai', screen: 'search', waitingSince: Date.now(), message: '' })
+      update({ aiDifficulty: difficulty, mode: 'ai', message: '' })
+      try {
+        // Partidas contra a IA não passam pela fila de matchmaking humano.
+        // Crie a sala agora e abra diretamente a contagem regressiva.
+        const id = await findOpponent(difficulty)
+        await sync(id)
+      } catch (error) {
+        if ((error as { message?: string }).message === 'AI disabled') {
+          update({ screen: 'ai', message: 'IA indisponível no momento.', connection: 'Conectado' })
+          return
+        }
+        throw error
+      }
+      return
     }
     if (action === 'cancel' && state.screen === 'search') {
       await leaveQueue()
