@@ -16,6 +16,7 @@
 - Restaurado o preenchimento dos pontos conectados após a jogada.
 - Adicionado o aviso visual **Turno extra!** após uma captura confirmada que mantém a vez do jogador.
 - O aviso **Turno extra!** agora aparece centralizado como sobreposição e não bloqueia a interação com o tabuleiro.
+- Corrigido o desaparecimento automático do aviso **Turno extra!** durante as sincronizações da partida.
 
 ## [Unreleased]
 

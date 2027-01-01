@@ -11,6 +11,7 @@ export function Match({ room, player, now, busy, connected, onMove, onResign, op
   onMove: (edge: Edge) => void; onResign: () => void; opponentName?: string
 }) {
   const previous = useRef(room)
+  const extraTurnTimer = useRef<number | null>(null)
   const [extraTurn, setExtraTurn] = useState(false)
   const starting = room.status === 'countdown'
   const turn = room.current_player_id ?? room.player_one_id
@@ -19,16 +20,23 @@ export function Match({ room, player, now, busy, connected, onMove, onResign, op
   const left = milliseconds(room, turn, now)
   const countdown = Math.max(0, Math.ceil((countdownEnd(room) - now) / 1000))
   useEffect(() => {
+    return () => {
+      if (extraTurnTimer.current !== null) window.clearTimeout(extraTurnTimer.current)
+    }
+  }, [])
+  useEffect(() => {
     const old = previous.current
     const captured = room.board_state.regions.length > old.board_state.regions.length
     const keptTurn = room.current_player_id !== null && room.current_player_id === old.current_player_id
     if (room.id === old.id && room.status === 'active' && captured && keptTurn) {
       setExtraTurn(true)
-      const timer = window.setTimeout(() => setExtraTurn(false), 2000)
+      if (extraTurnTimer.current !== null) window.clearTimeout(extraTurnTimer.current)
+      extraTurnTimer.current = window.setTimeout(() => {
+        extraTurnTimer.current = null
+        setExtraTurn(false)
+      }, 2000)
       previous.current = room
-      return () => window.clearTimeout(timer)
-    }
-    previous.current = room
+    } else previous.current = room
   }, [room])
   return (
     <>
