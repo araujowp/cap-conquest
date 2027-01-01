@@ -1,14 +1,28 @@
 .turn { font-size: max(16px, 4.2cqw); line-height: 1.2 }
 .extra-turn {
-  margin: -1.5cqw 0 1cqw;
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  padding: 1.4cqw 3cqw;
+  border: 1px solid rgb(255 209 102 / .7);
+  border-radius: 999px;
+  background: #101c30eF;
   color: #ffd166;
   font-size: max(14px, 3.5cqw);
   font-weight: 700;
   text-align: center;
   text-shadow: 0 0 12px rgb(255 209 102 / .55);
+  box-shadow: 0 0 3cqw rgb(255 209 102 / .35);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
   animation: extra-turn-pop .35s ease-out;
 }
-@keyframes extra-turn-pop { from { opacity: 0; transform: translateY(-.4cqw) } to { opacity: 1; transform: translateY(0) } }
+@keyframes extra-turn-pop {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(.9) }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1) }
+}
 .turn strong, .result h1 { color: var(--team); text-shadow: 0 0 14px rgb(var(--rgb) / .45) }
 .scores .card { gap: .3cqw; padding: 1.9cqw .25cqw }
 .scores strong { font-size: 3.85cqw }

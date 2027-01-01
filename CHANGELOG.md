@@ -15,6 +15,7 @@
 - As linhas das conexões agora são desenhadas sobre os pontos, atravessando o centro vazado.
 - Restaurado o preenchimento dos pontos conectados após a jogada.
 - Adicionado o aviso visual **Turno extra!** após uma captura confirmada que mantém a vez do jogador.
+- O aviso **Turno extra!** agora aparece centralizado como sobreposição e não bloqueia a interação com o tabuleiro.
 
 ## [Unreleased]
 
