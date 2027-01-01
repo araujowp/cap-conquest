@@ -178,6 +178,21 @@
   font-weight: 700;
   margin-bottom: 4cqw;
 }
+.turn-timer.urgent time { color: #ffd166; text-shadow: 0 0 12px rgb(255 209 102 / .6) }
+.turn-timer.urgent .track > div { animation: timer-fill-pulse 1.2s ease-in-out infinite }
+.turn-timer.critical .track { border-color: #ff657d; box-shadow: inset 0 0 0 .55cqw #10192b, 0 0 1.4cqw rgb(255 101 125 / .65); animation: timer-border-pulse .7s ease-in-out infinite }
+.turn-timer.critical time { color: #ff8295; }
+@keyframes timer-fill-pulse { 50% { filter: brightness(1.35); box-shadow: 0 0 4cqw rgb(var(--rgb) / .9) } }
+@keyframes timer-border-pulse { 50% { box-shadow: inset 0 0 0 .55cqw #10192b, 0 0 2.6cqw rgb(255 101 125 / .95) } }
+.low-time {
+  margin: -2cqw 0 2cqw;
+  color: #ffd166;
+  font-size: max(13px, 3.2cqw);
+  font-weight: 700;
+  text-shadow: 0 0 12px rgb(255 209 102 / .55);
+  animation: low-time-in .25s ease-out;
+}
+@keyframes low-time-in { from { opacity: 0; transform: translateY(.4cqw) } to { opacity: 1; transform: translateY(0) } }
 .track {
   flex: 1;
   height: 5cqw;

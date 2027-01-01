@@ -12,7 +12,11 @@ export function Match({ room, player, now, busy, connected, onMove, onResign, op
 }) {
   const previous = useRef(room)
   const extraTurnTimer = useRef<number | null>(null)
+  const lowTimeNoticeTimer = useRef<number | null>(null)
+  const lowTimeNoticeTurn = useRef('')
+  const lowTimeNoticeShown = useRef(false)
   const [extraTurn, setExtraTurn] = useState(false)
+  const [lowTimeNotice, setLowTimeNotice] = useState(false)
   const starting = room.status === 'countdown'
   const turn = room.current_player_id ?? room.player_one_id
   const mine = turn === player
@@ -22,8 +26,25 @@ export function Match({ room, player, now, busy, connected, onMove, onResign, op
   useEffect(() => {
     return () => {
       if (extraTurnTimer.current !== null) window.clearTimeout(extraTurnTimer.current)
+      if (lowTimeNoticeTimer.current !== null) window.clearTimeout(lowTimeNoticeTimer.current)
     }
   }, [])
+  useEffect(() => {
+    const turnKey = `${room.id}:${room.current_player_id ?? ''}:${room.turn_started_at ?? ''}`
+    if (turnKey !== lowTimeNoticeTurn.current) {
+      lowTimeNoticeTurn.current = turnKey
+      lowTimeNoticeShown.current = false
+      setLowTimeNotice(false)
+    }
+    if (room.status === 'active' && mine && left <= 30_000 && left > 0 && !lowTimeNoticeShown.current) {
+      lowTimeNoticeShown.current = true
+      setLowTimeNotice(true)
+      lowTimeNoticeTimer.current = window.setTimeout(() => {
+        lowTimeNoticeTimer.current = null
+        setLowTimeNotice(false)
+      }, 2000)
+    }
+  }, [room, mine, left, lowTimeNotice])
   useEffect(() => {
     const old = previous.current
     const captured = room.board_state.regions.length > old.board_state.regions.length
@@ -51,7 +72,8 @@ export function Match({ room, player, now, busy, connected, onMove, onResign, op
         {!mine && !starting && <div className="waiting-turn-label" role="status">Aguardando sua vez</div>}
         {starting && <div role="status" className="countdown">Começa em<b>{countdown || 'Já!'}</b></div>}
       </div>
-      <TurnTimer ms={left} color={color} />
+      {lowTimeNotice && <div className="low-time" role="status">Pouco tempo!</div>}
+      <TurnTimer ms={left} color={color} urgent={mine && left <= 30_000} critical={mine && left <= 10_000} />
       <button disabled={busy || !connected} onClick={onResign}>Desistir</button>
     </>
   )

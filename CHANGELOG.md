@@ -19,6 +19,7 @@
 - Corrigido o desaparecimento automático do aviso **Turno extra!** durante as sincronizações da partida.
 - Adicionada uma explosão curta de partículas ao conquistar uma área.
 - Reforçada a indicação do turno com etiqueta **Sua vez!**, borda pulsante no cartão ativo, halo no tabuleiro e redução visual do painel inativo.
+- Adicionado alerta visual de tempo: relógio dourado aos 30 segundos, barra pulsante durante a urgência, borda vermelha pulsante nos 10 segundos finais e aviso **Pouco tempo!** temporário.
 
 ## [Unreleased]
 
