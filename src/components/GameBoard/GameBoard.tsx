@@ -24,7 +24,7 @@ function center(cells: number[]) {
   return all.reduce((best, p) => distance(p) < distance(best) ? p : best)
 }
 
-const Drawing = memo(function Drawing({ room, player }: { room: Room; player?: string }) {
+const Drawing = memo(function Drawing({ room, player, burstCells }: { room: Room; player?: string; burstCells: number[] }) {
   const board = room.board_state
   const color = (id?: string) => id ? id === player ? 'blue' : 'pink' : ''
   const ends = new Map<number, string>()
@@ -41,6 +41,14 @@ const Drawing = memo(function Drawing({ room, player }: { room: Room; player?: s
           </g>
         )
       })}
+      {burstCells.length > 0 && (() => {
+        const [x, y] = center(burstCells)
+        return <g className="capture-burst" aria-hidden="true">
+          {[[-.2, -.2], [0, -.28], [.2, -.2], [.28, 0], [.2, .2], [0, .28], [-.2, .2], [-.28, 0]].map(([dx, dy], i) =>
+            <circle key={i} className="capture-particle" cx={x + .5 + dx} cy={y + .5 + dy} r=".045" />
+          )}
+        </g>
+      })()}
       <Grid />
       {BLOCKED_CELLS.map(cell => {
         const [x, y] = cellAt(cell)
@@ -76,7 +84,10 @@ export function GameBoard({ room, player, disabled, onMove, onInvalid }: Props) 
   const [selected, select] = useState<number | null>(null)
   const [hover, setHover] = useState<number | null>(null)
   const [error, setError] = useState('')
+  const [burstCells, setBurstCells] = useState<number[]>([])
   const drag = useRef<{ id: number; start: number; previous: number | null; moved: boolean } | null>(null)
+  const previousRoomId = useRef(room.id)
+  const previousRegions = useRef(room.board_state.regions.length)
   const board = room.board_state
   const blocked = new Set(board.blockedPoints.map(pointId))
   const color = room.current_player_id === player ? 'blue' : 'pink'
@@ -90,6 +101,24 @@ export function GameBoard({ room, player, disabled, onMove, onInvalid }: Props) 
     reset()
     setError('')
   }, [disabled, room.id, board.edges.length])
+
+  useEffect(() => {
+    if (room.id !== previousRoomId.current) {
+      previousRoomId.current = room.id
+      previousRegions.current = room.board_state.regions.length
+      setBurstCells([])
+      return
+    }
+    const count = room.board_state.regions.length
+    if (count > previousRegions.current) {
+      const captured = room.board_state.regions.slice(previousRegions.current).flatMap(region => region.cells)
+      setBurstCells(captured)
+      const timer = window.setTimeout(() => setBurstCells([]), 900)
+      previousRegions.current = count
+      return () => window.clearTimeout(timer)
+    }
+    previousRegions.current = count
+  }, [room])
 
   useEffect(() => {
     if (!error) return
@@ -155,7 +184,7 @@ export function GameBoard({ room, player, disabled, onMove, onInvalid }: Props) 
       onLostPointerCapture={() => { if (drag.current) reset() }}
       onKeyDown={e => { if (e.key === 'Escape') reset() }}>
       <svg viewBox={`-.5 -.5 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
-        <Drawing room={room} player={player} />
+        <Drawing room={room} player={player} burstCells={burstCells} />
         {!disabled && selected !== null && (
           <g className={preview && invalidMove(board, ...preview) ? 'invalid' : ''}>
             <circle className="origin" cx={points[selected][0]} cy={points[selected][1]} r=".25" />
