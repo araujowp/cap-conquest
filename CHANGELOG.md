@@ -11,6 +11,7 @@
 - Em partidas contra IA, a tela de resultado agora exibe o nome do bot vencedor e usa o botão **Revanche**.
 - A duração do destaque animado do último movimento foi aumentada para 2 segundos.
 - O último lance do adversário agora recebe destaque dourado para facilitar sua identificação.
+- Os pontos que já possuem conexões agora ficam vazados no centro, mantendo apenas o contorno colorido.
 
 ## [Unreleased]
 

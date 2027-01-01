@@ -45,6 +45,7 @@
 .dot { fill: var(--team, #607692) }
 .dot:not(.pink, .blue) { fill: #607692 }
 .dot.blue, .dot.pink { filter: drop-shadow(0 0 .08px var(--team)) }
+.dot.connected { fill: none; stroke: var(--team); stroke-width: .028; }
 .edge, .preview, .locked {
   stroke: var(--team);
   stroke-width: .067;
