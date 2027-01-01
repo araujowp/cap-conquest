@@ -18,6 +18,7 @@
 - O aviso **Turno extra!** agora aparece centralizado como sobreposição e não bloqueia a interação com o tabuleiro.
 - Corrigido o desaparecimento automático do aviso **Turno extra!** durante as sincronizações da partida.
 - Adicionada uma explosão curta de partículas ao conquistar uma área.
+- Reforçada a indicação do turno com etiqueta **Sua vez!**, borda pulsante no cartão ativo, halo no tabuleiro e redução visual do painel inativo.
 
 ## [Unreleased]
 

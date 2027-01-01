@@ -1,4 +1,18 @@
 .turn { font-size: max(16px, 4.2cqw); line-height: 1.2 }
+.turn-badge {
+  display: inline-block;
+  margin-right: .65em;
+  padding: .22em .65em;
+  border: 1px solid var(--cyan);
+  border-radius: 999px;
+  color: var(--cyan);
+  font-size: .62em;
+  vertical-align: .14em;
+  text-shadow: 0 0 10px rgb(146 241 255 / .55);
+  box-shadow: 0 0 1.2cqw rgb(86 202 255 / .35);
+  animation: turn-badge-pulse 1.4s ease-in-out infinite;
+}
+@keyframes turn-badge-pulse { 50% { box-shadow: 0 0 2.4cqw rgb(86 202 255 / .7) } }
 .extra-turn {
   position: fixed;
   z-index: 20;
@@ -29,9 +43,13 @@
 .scores time { font-size: max(22px, 6.1cqw); font-weight: 700; color: white }
 .scores:has(.active) .card:not(.active) { box-shadow: none; border-color: rgb(var(--rgb) / .43) }
 .scores .active { box-shadow: 0 0 4cqw rgb(var(--rgb) / .45), inset 0 0 3cqw rgb(var(--rgb) / .22) }
+.scores .active { animation: active-card-pulse 1.6s ease-in-out infinite }
+@keyframes active-card-pulse { 50% { box-shadow: 0 0 6cqw rgb(var(--rgb) / .7), inset 0 0 3.5cqw rgb(var(--rgb) / .3) } }
 .scores:has(.active) .card:not(.active) { opacity: .52; transform: scale(.97) }
 .scores .active { transform: scale(1.02); z-index: 1 }
 .playfield { position: relative; width: 100% }
+.playfield.my-turn .board { box-shadow: 0 0 3cqw rgb(86 202 255 / .2); }
+.playfield.waiting-turn .board { box-shadow: 0 0 3cqw rgb(255 101 125 / .12); }
 .board {
   margin: 4cqw auto;
   position: relative;

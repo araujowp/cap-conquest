@@ -41,11 +41,11 @@ export function Match({ room, player, now, busy, connected, onMove, onResign, op
   return (
     <>
       <h2 className="turn" aria-live="polite">
-        {starting ? 'Partida encontrada' : <>Vez de: <strong className={color}>{mine ? 'Você' : opponentName ?? 'Adversário'}</strong></>}
+        {starting ? 'Partida encontrada' : <>{mine && <span className="turn-badge">Sua vez!</span>}Vez de: <strong className={color}>{mine ? 'Você' : opponentName ?? 'Adversário'}</strong></>}
       </h2>
       {extraTurn && <div className="extra-turn" role="status">Turno extra!</div>}
       <Scoreboard room={room} player={player} now={now} opponentName={opponentName} />
-      <div className={'playfield' + (!mine && !starting ? ' waiting-turn' : '')}>
+      <div className={'playfield' + (mine && !starting ? ' my-turn' : '') + (!mine && !starting ? ' waiting-turn' : '')}>
         <GameBoard room={room} player={player} disabled={!mine || !connected || busy || !left || starting}
           onMove={onMove} onInvalid={playInvalidMove} />
         {!mine && !starting && <div className="waiting-turn-label" role="status">Aguardando sua vez</div>}
