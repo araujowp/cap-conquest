@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [3.5.0] - 2026-12-31
 
 ### Corrigido
 
@@ -8,6 +8,8 @@
 - O botão **Jogar novamente** em partidas contra a IA mantém a dificuldade do bot e inicia outra sala diretamente contra ele.
 - A etapa **Já!** da contagem regressiva também reproduz `countdown-tick.wav` uma única vez.
 - Em partidas contra IA, o placar e a indicação de turno exibem o nome do bot escolhido no lugar de **Adversário**.
+
+## [Unreleased]
 
 ## [3.4.6] - 2026-12-31
 

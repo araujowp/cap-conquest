@@ -23,6 +23,7 @@ export async function database() {
   await db.exec(readFileSync('supabase/migrations/20261230100000_board_6x7.sql', 'utf8'))
   await db.exec(readFileSync('supabase/migrations/20261230120000_capbot_medium_v2.sql', 'utf8'))
   await db.exec(readFileSync('supabase/migrations/20261230133000_ai_difficulty_choice.sql', 'utf8'))
+  await db.exec(readFileSync('supabase/migrations/20261231150000_release_3_5_0.sql', 'utf8'))
   async function rpc(user: string, name: string, params: Record<string, unknown> = {}) {
     const allowed = ['join_matchmaking','join_ai_match','cancel_matchmaking','sync_room','submit_move','resign_room']
     if (!allowed.includes(name) || !users.includes(user)) throw new Error('RPC inválida')

@@ -21,7 +21,7 @@ test('histórico privado inclui a última jogada e preserva um registro por part
   assert.equal(rows.length, 1)
   const log = rows[0]
   assert.equal(log.match_type, 'PVP')
-  assert.equal(log.game_version, '3.3.0')
+  assert.equal(log.game_version, '3.5.0')
   assert.equal(log.winner, 'P1')
   assert.equal(log.player_one_area, 29)
   assert.equal(Number(log.duration_seconds), 25)
