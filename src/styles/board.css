@@ -53,6 +53,8 @@
 }
 .latest { stroke-width: .095; animation: flash 2s ease-out }
 @keyframes flash { 0%, 30% { stroke: white; stroke-width: .11 } }
+.opponent-latest { stroke: #ffd166; filter: drop-shadow(0 0 .14px #ffd166); animation: flash-opponent 2s ease-out }
+@keyframes flash-opponent { 0%, 30% { stroke: white; stroke-width: .11 } 100% { stroke: #ffd166 } }
 .locked { stroke: #718097; stroke-width: .045; filter: none }
 .territory { fill: var(--team) }
 .territory path { fill-opacity: .21; filter: drop-shadow(0 0 .12px var(--team)) }

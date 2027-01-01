@@ -44,7 +44,8 @@ const Drawing = memo(function Drawing({ room, player }: { room: Room; player?: s
       <Grid />
       {board.edges.map((edge, i) =>
         <line key={i} {...coords(edge)} className={'edge ' + color(board.edgeOwners?.[i]) +
-          (i === board.edges.length - 1 ? ' latest' : '')} />
+          (i === board.edges.length - 1 ? ' latest' : '') +
+          (i === board.edges.length - 1 && board.edgeOwners?.[i] !== player ? ' opponent-latest' : '')} />
       )}
       {BLOCKED_CELLS.map(cell => {
         const [x, y] = cellAt(cell)
