@@ -119,6 +119,9 @@ try {
   await a.getByText('Sagaz').click()
   await a.locator('.countdown').waitFor()
   assert.deepEqual((await db.query('select difficulty from capbot.games')).rows, [{ difficulty: 'medium' }])
+  await db.exec("update rooms set created_at = now() - interval '185 seconds' where status = 'countdown'")
+  await a.getByText('Sagaz venceu').waitFor()
+  await a.getByText('Revanche', { exact: true }).waitFor()
   console.log('OK — busca, cancelamento, toque, arraste, bloqueio, reconexão, desistência e revanche.')
 } catch (error) {
   for (const page of pages) console.error(await page.locator('body').innerText())
