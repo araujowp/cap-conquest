@@ -54,7 +54,7 @@ const Drawing = memo(function Drawing({ room, player }: { room: Room; player?: s
       {points.map(([x, y], i) => blocked.has(i) ?
         <path className="locked" key={i} d={`M${x-.065} ${y-.065}l.13 .13m0 -.13l-.13 .13`} /> :
         <circle key={i} cx={x} cy={y} r={ends.has(i) ? .132 : .101}
-          className={'dot ' + (ends.has(i) ? 'connected ' : '') + (ends.get(i) ?? '')} />
+          className={'dot ' + (ends.get(i) ?? '')} />
       )}
       {board.edges.map((edge, i) =>
         <line key={i} {...coords(edge)} className={'edge ' + color(board.edgeOwners?.[i]) +

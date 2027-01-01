@@ -13,6 +13,7 @@
 - O último lance do adversário agora recebe destaque dourado para facilitar sua identificação.
 - Os pontos que já possuem conexões agora ficam vazados no centro, mantendo apenas o contorno colorido.
 - As linhas das conexões agora são desenhadas sobre os pontos, atravessando o centro vazado.
+- Restaurado o preenchimento dos pontos conectados após a jogada.
 
 ## [Unreleased]
 
