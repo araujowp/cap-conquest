@@ -14,6 +14,7 @@
 - Os pontos que já possuem conexões agora ficam vazados no centro, mantendo apenas o contorno colorido.
 - As linhas das conexões agora são desenhadas sobre os pontos, atravessando o centro vazado.
 - Restaurado o preenchimento dos pontos conectados após a jogada.
+- Adicionado o aviso visual **Turno extra!** após uma captura confirmada que mantém a vez do jogador.
 
 ## [Unreleased]
 

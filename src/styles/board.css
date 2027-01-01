@@ -1,4 +1,14 @@
 .turn { font-size: max(16px, 4.2cqw); line-height: 1.2 }
+.extra-turn {
+  margin: -1.5cqw 0 1cqw;
+  color: #ffd166;
+  font-size: max(14px, 3.5cqw);
+  font-weight: 700;
+  text-align: center;
+  text-shadow: 0 0 12px rgb(255 209 102 / .55);
+  animation: extra-turn-pop .35s ease-out;
+}
+@keyframes extra-turn-pop { from { opacity: 0; transform: translateY(-.4cqw) } to { opacity: 1; transform: translateY(0) } }
 .turn strong, .result h1 { color: var(--team); text-shadow: 0 0 14px rgb(var(--rgb) / .45) }
 .scores .card { gap: .3cqw; padding: 1.9cqw .25cqw }
 .scores strong { font-size: 3.85cqw }
