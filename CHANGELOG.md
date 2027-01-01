@@ -9,6 +9,7 @@
 - A etapa **Já!** da contagem regressiva também reproduz `countdown-tick.wav` uma única vez.
 - Em partidas contra IA, o placar e a indicação de turno exibem o nome do bot escolhido no lugar de **Adversário**.
 - Em partidas contra IA, a tela de resultado agora exibe o nome do bot vencedor e usa o botão **Revanche**.
+- A duração do destaque animado do último movimento foi aumentada para 2 segundos.
 
 ## [Unreleased]
 
