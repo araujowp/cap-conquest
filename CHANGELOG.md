@@ -6,6 +6,7 @@
 
 - Reordenado o botão **Como jogar** para aparecer antes de **Jogar online** na tela inicial.
 - Centralizada a mensagem **Tente novamente** no tabuleiro quando uma missão do tutorial falha.
+- Corrigido o desaparecimento automático das mensagens de sucesso e falha, incluindo suas bordas e fundos.
 
 ### Adicionado
 

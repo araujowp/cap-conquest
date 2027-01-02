@@ -74,9 +74,9 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
         <div style={{ width: `${(index + (result === 'success' ? 1 : 0)) / missions.length * 100}%` }} />
       </div>
     </div>
-    <div className={'tutorial-feedback ' + (result === 'failure' ? 'failure' : '')} role="status" aria-live="polite">
-      {showFeedback && (result === 'success' ? 'Sucesso!' : result === 'failure' ? 'Tente novamente' : '')}
-    </div>
+    {showFeedback && <div className={'tutorial-feedback ' + (result === 'failure' ? 'failure' : '')} role="status" aria-live="polite">
+      {result === 'success' ? 'Sucesso!' : 'Tente novamente'}
+    </div>}
     <div className="tutorial-actions">
       <button className="primary" disabled={!result} onClick={advance}>
         {result === 'failure' ? 'Tentar novamente' : index === missions.length - 1 ? 'Concluir' : 'Próximo'}
