@@ -1,0 +1,86 @@
+import { useEffect, useState } from 'react'
+import { emptyBoard, play } from '../../game/rules'
+import { GameBoard } from '../GameBoard/GameBoard'
+import { playTutorialResult } from '../../services/turnSound'
+import type { Board, Edge, Room } from '../../types/game'
+
+const player = 'tutorial-player'
+const missions: { objective: string; target: Edge; initial: Edge[] }[] = [
+  { objective: 'Conecte os pontos amarelos na horizontal', target: [[0, 1], [1, 1]], initial: [] },
+  { objective: 'Conecte os pontos amarelos na vertical', target: [[1, 1], [1, 2]], initial: [] },
+  { objective: 'Feche uma área', target: [[1, 2], [2, 2]], initial: [
+    [[1, 1], [2, 1]], [[1, 1], [1, 2]], [[2, 1], [2, 2]],
+  ] },
+]
+
+function setup(index: number): Board {
+  return missions[index].initial.reduce((board, edge) => play(board, ...edge, player).board, emptyBoard())
+}
+
+function matches(a: Edge, b: Edge) {
+  return (a[0][0] === b[0][0] && a[0][1] === b[0][1] && a[1][0] === b[1][0] && a[1][1] === b[1][1]) ||
+    (a[0][0] === b[1][0] && a[0][1] === b[1][1] && a[1][0] === b[0][0] && a[1][1] === b[0][1])
+}
+
+export function Tutorial({ onExit }: { onExit: () => void }) {
+  const [index, setIndex] = useState(0)
+  const [board, setBoard] = useState(() => setup(0))
+  const [result, setResult] = useState<'success' | 'failure' | null>(null)
+  const [showFeedback, setShowFeedback] = useState(false)
+  const mission = missions[index]
+
+  useEffect(() => {
+    if (!result) return
+    setShowFeedback(true)
+    const timer = window.setTimeout(() => setShowFeedback(false), 1800)
+    return () => window.clearTimeout(timer)
+  }, [result])
+
+  function finish(success: boolean) {
+    if (result) return
+    if (success) setBoard(previous => play(previous, ...mission.target, player).board)
+    setResult(success ? 'success' : 'failure')
+    playTutorialResult(success)
+  }
+
+  function advance() {
+    if (result === 'failure') {
+      setBoard(setup(index))
+      setResult(null)
+    } else if (index < missions.length - 1) {
+      setIndex(index + 1)
+      setBoard(setup(index + 1))
+      setResult(null)
+    } else onExit()
+  }
+
+  const room = {
+    id: `tutorial-${index}`, status: 'active', board_state: board,
+    current_player_id: player,
+  } as Room
+
+  return <section className="tutorial-screen" aria-label="Tutorial interativo">
+    <header className="tutorial-heading">
+      <span className="eyebrow">Como jogar</span>
+      <h1>{index + 1} {mission.objective}</h1>
+      <p>Toque em dois pontos ou arraste para fazer a conexão.</p>
+    </header>
+    <GameBoard room={room} player={player} disabled={result !== null}
+      highlighted={result ? undefined : mission.target}
+      onMove={edge => finish(matches(edge, mission.target))}
+      onInvalid={() => finish(false)} />
+    <div className="tutorial-progress" aria-label={`Missão ${index + 1} de ${missions.length}`}>
+      <div className="track"><div style={{ width: `${(index + 1) / missions.length * 100}%` }} /></div>
+      <strong>{index + 1} de {missions.length}</strong>
+    </div>
+    <div className="tutorial-feedback" role="status" aria-live="polite">
+      {showFeedback && (result === 'success' ? 'Sucesso!' : result === 'failure' ? 'Tente novamente' : '')}
+    </div>
+    <div className="tutorial-actions">
+      <button className="primary" disabled={!result} onClick={advance}>
+        {result === 'failure' ? 'Tentar novamente' : index === missions.length - 1 ? 'Concluir' : 'Próximo'}
+      </button>
+      <button onClick={onExit}>Sair</button>
+    </div>
+  </section>
+}

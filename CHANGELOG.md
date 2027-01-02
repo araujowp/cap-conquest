@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.6.0] - 2027-01-02
+
+### Adicionado
+
+- Botão **Como jogar** na tela inicial, antes de **Jogar contra IA**.
+- Tutorial interativo local com três missões: conexão horizontal, conexão vertical e fechamento de uma área.
+- Pontos amarelos destacados, progresso, feedback de sucesso ou falha, sons de vitória e derrota e controles para avançar, tentar novamente e sair.
+- O tutorial usa o tabuleiro interativo sem criar sala ou entrar na fila.
+
 ## [3.5.0] - 2026-12-31
 
 ### Corrigido

@@ -83,6 +83,7 @@ export function setSoundVolume(volume: number) {
 export function playValidMove() { play('validMove') }
 export function playAreaCapture() { play('areaCapture') }
 export function playInvalidMove() { play('invalidMove') }
+export function playTutorialResult(success: boolean) { play(success ? 'victory' : 'defeat') }
 export function playCountdownTick(roomId: string, count: number) {
   // O valor 0 corresponde ao texto "Já!" exibido no instante em que a
   // contagem termina; ele também deve emitir o aviso sonoro uma única vez.

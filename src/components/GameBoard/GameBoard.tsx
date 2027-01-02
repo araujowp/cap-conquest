@@ -9,6 +9,7 @@ type Props = {
   disabled: boolean
   onMove?: (edge: Edge) => void
   onInvalid?: () => void
+  highlighted?: Edge
 }
 
 function coords([a, b]: Edge) {
@@ -80,7 +81,7 @@ function locate(e: PointerEvent<HTMLDivElement>): number | null {
   return x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT ? pointId([x, y]) : null
 }
 
-export function GameBoard({ room, player, disabled, onMove, onInvalid }: Props) {
+export function GameBoard({ room, player, disabled, onMove, onInvalid, highlighted }: Props) {
   const [selected, select] = useState<number | null>(null)
   const [hover, setHover] = useState<number | null>(null)
   const [error, setError] = useState('')
@@ -185,6 +186,9 @@ export function GameBoard({ room, player, disabled, onMove, onInvalid }: Props) 
       onKeyDown={e => { if (e.key === 'Escape') reset() }}>
       <svg viewBox={`-.5 -.5 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
         <Drawing room={room} player={player} burstCells={burstCells} />
+        {highlighted && <g className="tutorial-target" aria-hidden="true">
+          {highlighted.map(([x, y], i) => <circle key={i} cx={x} cy={y} r=".23" />)}
+        </g>}
         {!disabled && selected !== null && (
           <g className={preview && invalidMove(board, ...preview) ? 'invalid' : ''}>
             <circle className="origin" cx={points[selected][0]} cy={points[selected][1]} r=".25" />
