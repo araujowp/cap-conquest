@@ -16,6 +16,7 @@
 - Adicionada a missão 5, com conexões verdes, pontos dourados e uma conexão final obrigatória para concluir a área.
 - Reduzido para 1 segundo o tempo de exibição da mensagem de sucesso no tutorial.
 - Corrigida a missão 5 para desenhar as conexões na cor normal do jogador.
+- Mantidos os pontos dourados da missão 5 visíveis também após uma tentativa incorreta.
 
 ### Adicionado
 

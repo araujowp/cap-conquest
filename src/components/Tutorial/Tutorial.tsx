@@ -84,7 +84,7 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
       <p>Toque em dois pontos ou arraste para fazer a conexão.</p>
     </header>
     <GameBoard room={room} player={player} disabled={result !== null}
-      highlighted={result ? undefined : mission.target}
+      highlighted={mission.target}
       showHighlightedEdge={!result && index === 3}
       onMove={edge => finish(matches(edge, mission.target))}
       onInvalid={() => finish(false)} />
