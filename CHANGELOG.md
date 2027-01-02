@@ -26,6 +26,7 @@
 - Adicionada a missão 3 **Jogada ilegal**; as missões seguintes foram renumeradas automaticamente.
 - Na missão 3, qualquer tentativa conclui o desafio com som de derrota e a instrução explica que só são permitidas conexões entre pontos próximos.
 - Alterada a instrução da missão 3 para **Tente conectar**.
+- Adicionada a missão 4 **Jogada Ilegal 2**, com tentativa de conexão diagonal; as missões seguintes foram renumeradas automaticamente.
 
 ### Adicionado
 
