@@ -5,12 +5,12 @@ import { playAreaCapture, playTutorialResult } from '../../services/turnSound'
 import type { Board, Edge, Point, Room } from '../../types/game'
 
 const player = 'tutorial-player'
-const missions: { objective: string; target: Edge; initial: Edge[]; illegal?: 'target' | 'any'; capturesRequired?: number; highlightedPoints?: Point[]; instruction?: string }[] = [
+const missions: { objective: string; target: Edge; initial: Edge[]; illegal?: boolean; capturesRequired?: number; highlightedPoints?: Point[]; instruction?: string }[] = [
   { objective: 'Conecte os pontos amarelos na horizontal', target: [[0, 1], [1, 1]], initial: [] },
   { objective: 'Conecte os pontos amarelos na vertical', target: [[1, 1], [1, 2]], initial: [] },
-  { objective: 'Jogada ilegal', target: [[0, 0], [2, 0]], initial: [], illegal: 'target',
+  { objective: 'Jogada ilegal', target: [[0, 0], [2, 0]], initial: [], illegal: true,
     instruction: 'Tente conectar' },
-  { objective: 'Jogada Ilegal 2', target: [[0, 0], [1, 1]], initial: [], illegal: 'any',
+  { objective: 'Jogada Ilegal 2', target: [[0, 0], [1, 1]], initial: [], illegal: true,
     instruction: 'Tente conectar' },
   { objective: 'Conquiste uma área', target: [[1, 2], [2, 2]], initial: [
     [[1, 1], [2, 1]], [[1, 1], [1, 2]], [[2, 1], [2, 2]],
@@ -97,16 +97,10 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
       playTutorialResult(true)
       return
     }
-    if (mission.illegal) {
-      const passed = mission.illegal === 'any' || (edge && matches(edge, mission.target))
-      setResult(passed ? 'success' : 'failure')
-      playTutorialResult(false)
-      return
-    }
     const success = !!edge && matches(edge, mission.target)
-    if (success) setBoard(previous => play(previous, ...mission.target, player).board)
+    if (success && !mission.illegal) setBoard(previous => play(previous, ...mission.target, player).board)
     setResult(success ? 'success' : 'failure')
-    playTutorialResult(success)
+    playTutorialResult(success && !mission.illegal)
   }
 
   function advance() {

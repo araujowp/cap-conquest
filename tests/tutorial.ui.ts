@@ -114,12 +114,10 @@ cases.forEach(({ name, edge, area, illegal }, i) => {
     const ui = await openMission(t, i + 1)
     assert.deepEqual(await ui.targets(), edge)
     if (illegal) {
-      if (i === 2) {
-        await ui.connect(free)
-        await ui.retry()
-        await ui.connect([[0, 0], [1, 1]])
-        await ui.retry()
-      }
+      await ui.connect(free)
+      await ui.retry()
+      await ui.connect([[1, 0], [0, 1]])
+      await ui.retry()
       await ui.connect([edge[1], edge[0]])
       assert.equal(await ui.page.locator('.board .edge').count(), 0)
       await ui.success('defeat.wav')
