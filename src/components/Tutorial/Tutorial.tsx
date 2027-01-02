@@ -9,7 +9,7 @@ const missions: { objective: string; target: Edge; initial: Edge[]; illegal?: bo
   { objective: 'Conecte os pontos amarelos na horizontal', target: [[0, 1], [1, 1]], initial: [] },
   { objective: 'Conecte os pontos amarelos na vertical', target: [[1, 1], [1, 2]], initial: [] },
   { objective: 'Jogada ilegal', target: [[0, 0], [2, 0]], initial: [], illegal: true,
-    instruction: 'Só são permitidas conexões entre pontos próximos.' },
+    instruction: 'Tente conectar' },
   { objective: 'Conquiste uma área', target: [[1, 2], [2, 2]], initial: [
     [[1, 1], [2, 1]], [[1, 1], [1, 2]], [[2, 1], [2, 2]],
   ] },
