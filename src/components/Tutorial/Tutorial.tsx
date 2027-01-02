@@ -5,10 +5,11 @@ import { playTutorialResult } from '../../services/turnSound'
 import type { Board, Edge, Room } from '../../types/game'
 
 const player = 'tutorial-player'
-const missions: { objective: string; target: Edge; initial: Edge[] }[] = [
+const missions: { objective: string; target: Edge; initial: Edge[]; illegal?: boolean; instruction?: string }[] = [
   { objective: 'Conecte os pontos amarelos na horizontal', target: [[0, 1], [1, 1]], initial: [] },
   { objective: 'Conecte os pontos amarelos na vertical', target: [[1, 1], [1, 2]], initial: [] },
-  { objective: 'Jogada ilegal', target: [[0, 0], [2, 0]], initial: [] },
+  { objective: 'Jogada ilegal', target: [[0, 0], [2, 0]], initial: [], illegal: true,
+    instruction: 'Só são permitidas conexões entre pontos próximos.' },
   { objective: 'Conquiste uma área', target: [[1, 2], [2, 2]], initial: [
     [[1, 1], [2, 1]], [[1, 1], [1, 2]], [[2, 1], [2, 2]],
   ] },
@@ -60,6 +61,11 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
 
   function finish(success: boolean) {
     if (result) return
+    if (mission.illegal) {
+      setResult('success')
+      playTutorialResult(false)
+      return
+    }
     if (success) setBoard(previous => play(previous, ...mission.target, player).board)
     setResult(success ? 'success' : 'failure')
     playTutorialResult(success)
@@ -91,7 +97,7 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
     <header className="tutorial-heading">
       <span className="eyebrow">Tutorial</span>
       <h1>{index + 1} {mission.objective}</h1>
-      <p>Toque em dois pontos ou arraste para fazer a conexão.</p>
+      <p>{mission.instruction ?? 'Toque em dois pontos ou arraste para fazer a conexão.'}</p>
     </header>
     <GameBoard room={room} player={player} disabled={result !== null}
       highlighted={mission.target}

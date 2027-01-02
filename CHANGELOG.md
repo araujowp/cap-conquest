@@ -24,6 +24,7 @@
 - Removido o rótulo dourado da tela final e adicionado o som de vitória ao concluir o tutorial.
 - Alterada para dourado a mensagem **Parabéns você completou o tutorial** na tela final.
 - Adicionada a missão 3 **Jogada ilegal**; as missões seguintes foram renumeradas automaticamente.
+- Na missão 3, qualquer tentativa conclui o desafio com som de derrota e a instrução explica que só são permitidas conexões entre pontos próximos.
 
 ### Adicionado
 
