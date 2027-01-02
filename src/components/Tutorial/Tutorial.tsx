@@ -34,10 +34,11 @@ const missions: { objective: string; target: Edge; initial: Edge[]; illegal?: bo
   { objective: 'Jogada Extra', target: [[4, 4], [5, 4]], extraTargets: [[[4, 4], [5, 4]]], instruction: 'Ganhe uma jogada extra', initial: [
     [[4, 4], [4, 5]], [[5, 4], [5, 5]], [[4, 5], [5, 5]],
   ] },
-  { objective: 'Jogada Extra 2', target: [[1, 1], [2, 1]], extraTargets: [[[1, 1], [2, 1]], [[3, 1], [4, 1]]],
+  { objective: 'Jogada Extra 2', target: [[0, 3], [1, 3]], extraTargets: [[[0, 3], [1, 3]], [[2, 3], [3, 3]], [[4, 3], [5, 3]]],
     instruction: 'Ganhe jogadas extras consecutivas', initial: [
-      [[1, 1], [1, 2]], [[2, 1], [2, 2]], [[1, 2], [2, 2]],
-      [[3, 1], [3, 2]], [[4, 1], [4, 2]], [[3, 2], [4, 2]],
+      [[0, 3], [0, 4]], [[1, 3], [1, 4]], [[0, 4], [1, 4]],
+      [[2, 3], [2, 4]], [[3, 3], [3, 4]], [[2, 4], [3, 4]],
+      [[4, 3], [4, 4]], [[5, 3], [5, 4]], [[4, 4], [5, 4]],
     ] },
 ]
 
@@ -134,9 +135,9 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
       <p>{mission.instruction ?? 'Toque em dois pontos ou arraste para fazer a conexão.'}</p>
     </header>
     <GameBoard room={room} player={player} disabled={result !== null}
-      highlighted={mission.target}
+      highlighted={mission.extraTargets?.[extraStage] ?? mission.target}
       showHighlightedEdge={!result && index === 3}
-      onMove={edge => finish(matches(edge, mission.target), edge)}
+      onMove={edge => finish(matches(edge, mission.extraTargets?.[extraStage] ?? mission.target), edge)}
       onInvalid={() => finish(false)} />
     <div className="tutorial-progress" aria-label={`Progresso do tutorial: missão ${index + 1} de ${missions.length}`}>
       <div className="track">

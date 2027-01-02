@@ -29,6 +29,7 @@
 - Adicionada a missão 4 **Jogada Ilegal 2**, com tentativa de conexão diagonal; as missões seguintes foram renumeradas automaticamente.
 - Adicionada a missão 9 **Jogada Extra**, que exige fechar uma área e fazer uma segunda conexão válida.
 - Alterado o feedback de sucesso do tutorial para texto e bordas dourados.
+- Ajustada a missão 10 para três áreas consecutivas, com pontos dourados avançando a cada captura.
 - Exibido **Jogada extra!** e reproduzido o som de captura após o fechamento da área na missão 9.
 - Alterada a instrução da missão 9 para **Ganhe uma jogada extra**.
 - Adicionada a missão 10 **Jogada Extra 2**, com duas capturas consecutivas e uma conexão final livre.
