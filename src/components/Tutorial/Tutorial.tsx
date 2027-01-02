@@ -69,9 +69,10 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
       highlighted={result ? undefined : mission.target}
       onMove={edge => finish(matches(edge, mission.target))}
       onInvalid={() => finish(false)} />
-    <div className="tutorial-progress" aria-label={`Missão ${index + 1} de ${missions.length}`}>
-      <div className="track"><div style={{ width: `${(index + 1) / missions.length * 100}%` }} /></div>
-      <strong>{index + 1} de {missions.length}</strong>
+    <div className="tutorial-progress" aria-label={`Progresso do tutorial: missão ${index + 1} de ${missions.length}`}>
+      <div className="track">
+        <div style={{ width: `${(index + (result === 'success' ? 1 : 0)) / missions.length * 100}%` }} />
+      </div>
     </div>
     <div className="tutorial-feedback" role="status" aria-live="polite">
       {showFeedback && (result === 'success' ? 'Sucesso!' : result === 'failure' ? 'Tente novamente' : '')}

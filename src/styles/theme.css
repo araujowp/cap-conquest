@@ -128,8 +128,8 @@ button:disabled { cursor: default }
 .tutorial-heading { display: grid; gap: 1.5cqw }
 .tutorial-heading h1 { font-size: max(18px, 4.7cqw); line-height: 1.2 }
 .tutorial-screen .board { margin: 2cqw auto }
-.tutorial-progress { display: flex; align-items: center; gap: 3cqw; width: 100%; color: var(--cyan); white-space: nowrap }
-.tutorial-progress .track { height: 4cqw }
+.tutorial-progress { display: flex; align-items: center; width: 100% }
+.tutorial-progress .track { height: 4cqw; width: 100% }
 .tutorial-feedback { min-height: 5cqw; color: #bafacb; font-weight: 700; font-size: max(15px, 3.7cqw) }
 .tutorial-actions { display: grid; gap: 2cqw; width: 100% }
 .tutorial-actions button { min-height: 44px; width: 100%; border: 1.5px solid #425672; border-radius: 2cqw; color: #ebf5ff; background: #1a283d; font-size: max(15px, 3.7cqw) }
