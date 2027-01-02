@@ -11,8 +11,8 @@
 - Adicionada tela final com a mensagem **Parabéns você completou o tutorial** após a última missão.
 - Reduzido o tamanho dos pontos destacados nas missões do tutorial.
 - Ajustado novamente o tamanho dos pontos destacados para ficarem mais discretos.
-- Adicionada a missão 4 do tutorial, com fechamento de uma área horizontal de 1 × 3.
-- A missão 4 agora exibe claramente o contorno 1 × 3 com apenas o último traço faltando.
+- Adicionada a missão 4 do tutorial, com fechamento de uma área 1 × 1.
+- Corrigida a missão 4 para exibir o quadrado 1 × 1 indicado, com apenas o traço superior faltando.
 
 ### Adicionado
 
