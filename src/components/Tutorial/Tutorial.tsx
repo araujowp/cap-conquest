@@ -53,6 +53,10 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
     return () => window.clearTimeout(timer)
   }, [result])
 
+  useEffect(() => {
+    if (completed) playTutorialResult(true)
+  }, [completed])
+
   function finish(success: boolean) {
     if (result) return
     if (success) setBoard(previous => play(previous, ...mission.target, player).board)
@@ -77,7 +81,6 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
   } as Room
 
   if (completed) return <section className="tutorial-screen tutorial-complete" aria-label="Tutorial concluído">
-    <span className="eyebrow">Tutorial</span>
     <h1>Parabéns você completou o tutorial</h1>
     <p>Agora você já pode jogar online ou desafiar a IA.</p>
     <button className="primary" onClick={onExit}>Voltar</button>

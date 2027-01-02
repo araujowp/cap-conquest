@@ -21,6 +21,7 @@
 - Alterada a descrição da missão 4 para **Feche uma área**.
 - Substituída por **Conquiste uma área** a descrição de todas as missões que usavam “Feche”.
 - Alterado o rótulo **Como jogar** para **Tutorial**, com tipografia dourada alinhada à descrição da missão.
+- Removido o rótulo dourado da tela final e adicionado o som de vitória ao concluir o tutorial.
 
 ### Adicionado
 
