@@ -17,6 +17,7 @@
 - Reduzido para 1 segundo o tempo de exibição da mensagem de sucesso no tutorial.
 - Corrigida a missão 5 para desenhar as conexões na cor normal do jogador.
 - Mantidos os pontos dourados da missão 5 visíveis também após uma tentativa incorreta.
+- Adicionada a missão 6 com o contorno amplo da referência e os dois pontos dourados na conexão vertical final.
 
 ### Adicionado
 
