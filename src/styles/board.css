@@ -111,7 +111,7 @@
   stroke-width: .044;
   filter: drop-shadow(0 0 .09px var(--team));
 }
-.tutorial-target circle { fill: #ffd166; stroke: #fff0a8; stroke-width: .065; filter: drop-shadow(0 0 .16px #ffd166) }
+.tutorial-target circle { fill: #ffd166; stroke: #fff0a8; stroke-width: .05; filter: drop-shadow(0 0 .14px #ffd166) }
 .invalid { --team: #ffcc70; --rgb: 255 204 112 }
 .preview { stroke-dasharray: .1 .09 }
 .match .disabled .dot:not(.pink, .blue) { fill: #40536c }

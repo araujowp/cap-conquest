@@ -187,7 +187,7 @@ export function GameBoard({ room, player, disabled, onMove, onInvalid, highlight
       <svg viewBox={`-.5 -.5 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
         <Drawing room={room} player={player} burstCells={burstCells} />
         {highlighted && <g className="tutorial-target" aria-hidden="true">
-          {highlighted.map(([x, y], i) => <circle key={i} cx={x} cy={y} r=".23" />)}
+          {highlighted.map(([x, y], i) => <circle key={i} cx={x} cy={y} r=".18" />)}
         </g>}
         {!disabled && selected !== null && (
           <g className={preview && invalidMove(board, ...preview) ? 'invalid' : ''}>
