@@ -28,6 +28,7 @@
 - Alterada a instrução da missão 3 para **Tente conectar**.
 - Adicionada a missão 4 **Jogada Ilegal 2**, com tentativa de conexão diagonal; as missões seguintes foram renumeradas automaticamente.
 - Adicionada a missão 9 **Jogada Extra**, que exige fechar uma área e fazer uma segunda conexão válida.
+- Exibido **Jogada extra!** e reproduzido o som de captura após o fechamento da área na missão 9.
 
 ### Adicionado
 

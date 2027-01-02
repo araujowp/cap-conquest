@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { emptyBoard, play } from '../../game/rules'
 import { GameBoard } from '../GameBoard/GameBoard'
-import { playTutorialResult } from '../../services/turnSound'
+import { playAreaCapture, playTutorialResult } from '../../services/turnSound'
 import type { Board, Edge, Room } from '../../types/game'
 
 const player = 'tutorial-player'
@@ -52,6 +52,7 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
   const [showFeedback, setShowFeedback] = useState(false)
   const [completed, setCompleted] = useState(false)
   const [extraDone, setExtraDone] = useState(false)
+  const [extraNotice, setExtraNotice] = useState(false)
   const mission = missions[index]
 
   useEffect(() => {
@@ -72,6 +73,9 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
         if (!success) { setResult('failure'); playTutorialResult(false); return }
         setBoard(previous => play(previous, ...mission.target, player).board)
         setExtraDone(true)
+        setExtraNotice(true)
+        playAreaCapture()
+        window.setTimeout(() => setExtraNotice(false), 1800)
         return
       }
       if (edge) {
@@ -96,11 +100,13 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
       setBoard(setup(index))
       setResult(null)
       setExtraDone(false)
+      setExtraNotice(false)
     } else if (index < missions.length - 1) {
       setIndex(index + 1)
       setBoard(setup(index + 1))
       setResult(null)
       setExtraDone(false)
+      setExtraNotice(false)
     } else setCompleted(true)
   }
 
@@ -134,6 +140,7 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
     {showFeedback && <div className={'tutorial-feedback ' + (result === 'failure' ? 'failure' : '')} role="status" aria-live="polite">
       {result === 'success' ? 'Sucesso!' : 'Tente novamente'}
     </div>}
+    {extraNotice && <div className="extra-turn tutorial-extra" role="status">Jogada extra!</div>}
     <div className="tutorial-actions">
       <button className="primary" disabled={!result} onClick={advance}>
         {result === 'failure' ? 'Tentar novamente' : index === missions.length - 1 ? 'Concluir' : 'Próximo'}
