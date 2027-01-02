@@ -14,6 +14,7 @@
 - Adicionada a missão 4 do tutorial, com fechamento de uma área horizontal 1 × 3.
 - Corrigida a missão 4 para usar as conexões azuis da referência, deixando apenas o segmento central superior da área 1 × 3 faltando.
 - Adicionada a missão 5, com conexões verdes, pontos dourados e uma conexão final obrigatória para concluir a área.
+- Reduzido para 1 segundo o tempo de exibição da mensagem de sucesso no tutorial.
 
 ### Adicionado
 

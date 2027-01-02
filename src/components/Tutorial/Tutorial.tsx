@@ -43,7 +43,7 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
   useEffect(() => {
     if (!result) return
     setShowFeedback(true)
-    const timer = window.setTimeout(() => setShowFeedback(false), 1800)
+    const timer = window.setTimeout(() => setShowFeedback(false), 1000)
     return () => window.clearTimeout(timer)
   }, [result])
 
