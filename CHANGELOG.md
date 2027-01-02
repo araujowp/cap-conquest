@@ -23,6 +23,7 @@
 - Alterado o rótulo **Como jogar** para **Tutorial**, com tipografia dourada alinhada à descrição da missão.
 - Removido o rótulo dourado da tela final e adicionado o som de vitória ao concluir o tutorial.
 - Alterada para dourado a mensagem **Parabéns você completou o tutorial** na tela final.
+- Adicionada a missão 3 **Jogada ilegal**; as missões seguintes foram renumeradas automaticamente.
 
 ### Adicionado
 
