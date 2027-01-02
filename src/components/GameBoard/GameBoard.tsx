@@ -12,6 +12,7 @@ type Props = {
   highlighted?: Edge
   showHighlightedEdge?: boolean
   tutorialAccent?: 'green'
+  highlightedPoints?: Point[]
 }
 
 function coords([a, b]: Edge) {
@@ -83,7 +84,7 @@ function locate(e: PointerEvent<HTMLDivElement>): number | null {
   return x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT ? pointId([x, y]) : null
 }
 
-export function GameBoard({ room, player, disabled, onMove, onInvalid, highlighted, showHighlightedEdge, tutorialAccent }: Props) {
+export function GameBoard({ room, player, disabled, onMove, onInvalid, highlighted, showHighlightedEdge, tutorialAccent, highlightedPoints }: Props) {
   const [selected, select] = useState<number | null>(null)
   const [hover, setHover] = useState<number | null>(null)
   const [error, setError] = useState('')
@@ -190,7 +191,7 @@ export function GameBoard({ room, player, disabled, onMove, onInvalid, highlight
         <Drawing room={room} player={player} burstCells={burstCells} />
         {highlighted && <g className="tutorial-target" aria-hidden="true">
           {showHighlightedEdge && <line className="tutorial-missing-edge" {...coords(highlighted)} />}
-          {highlighted.map(([x, y], i) => <circle key={i} cx={x} cy={y} r=".14" />)}
+          {(highlightedPoints ?? highlighted).map(([x, y], i) => <circle key={i} cx={x} cy={y} r=".14" />)}
         </g>}
         {!disabled && selected !== null && (
           <g className={preview && invalidMove(board, ...preview) ? 'invalid' : ''}>

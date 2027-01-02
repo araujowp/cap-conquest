@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react'
 import { emptyBoard, play } from '../../game/rules'
 import { GameBoard } from '../GameBoard/GameBoard'
 import { playAreaCapture, playTutorialResult } from '../../services/turnSound'
-import type { Board, Edge, Room } from '../../types/game'
+import type { Board, Edge, Point, Room } from '../../types/game'
 
 const player = 'tutorial-player'
-const missions: { objective: string; target: Edge; initial: Edge[]; illegal?: boolean; extraTargets?: Edge[]; instruction?: string }[] = [
+const missions: { objective: string; target: Edge; initial: Edge[]; illegal?: boolean; extraTargets?: Edge[]; highlightedPoints?: Point[]; instruction?: string }[] = [
   { objective: 'Conecte os pontos amarelos na horizontal', target: [[0, 1], [1, 1]], initial: [] },
   { objective: 'Conecte os pontos amarelos na vertical', target: [[1, 1], [1, 2]], initial: [] },
   { objective: 'Jogada ilegal', target: [[0, 0], [2, 0]], initial: [], illegal: true,
@@ -34,11 +34,10 @@ const missions: { objective: string; target: Edge; initial: Edge[]; illegal?: bo
   { objective: 'Jogada Extra', target: [[4, 4], [5, 4]], extraTargets: [[[4, 4], [5, 4]]], instruction: 'Ganhe uma jogada extra', initial: [
     [[4, 4], [4, 5]], [[5, 4], [5, 5]], [[4, 5], [5, 5]],
   ] },
-  { objective: 'Jogada Extra 2', target: [[0, 3], [1, 3]], extraTargets: [[[0, 3], [1, 3]], [[2, 3], [3, 3]], [[4, 3], [5, 3]]],
+  { objective: 'Jogada Extra 2', target: [[3, 1], [4, 1]], extraTargets: [[[3, 1], [4, 1]]], highlightedPoints: [[1, 1], [2, 1], [3, 1], [4, 1]],
     instruction: 'Ganhe jogadas extras consecutivas', initial: [
-      [[0, 3], [0, 4]], [[1, 3], [1, 4]], [[0, 4], [1, 4]],
-      [[2, 3], [2, 4]], [[3, 3], [3, 4]], [[2, 4], [3, 4]],
-      [[4, 3], [4, 4]], [[5, 3], [5, 4]], [[4, 4], [5, 4]],
+      [[1, 1], [2, 1]], [[1, 1], [1, 2]], [[2, 1], [2, 2]],
+      [[3, 2], [4, 2]], [[3, 1], [3, 2]], [[4, 1], [4, 2]],
     ] },
 ]
 
@@ -136,6 +135,7 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
     </header>
     <GameBoard room={room} player={player} disabled={result !== null}
       highlighted={mission.extraTargets?.[extraStage] ?? mission.target}
+      highlightedPoints={mission.highlightedPoints}
       showHighlightedEdge={!result && index === 3}
       onMove={edge => finish(matches(edge, mission.extraTargets?.[extraStage] ?? mission.target), edge)}
       onInvalid={() => finish(false)} />
