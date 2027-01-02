@@ -19,6 +19,7 @@
 - Mantidos os pontos dourados da missão 5 visíveis também após uma tentativa incorreta.
 - Adicionada a missão 6 com o contorno amplo da referência e os dois pontos dourados na conexão vertical final.
 - Alterada a descrição da missão 4 para **Feche uma área**.
+- Substituída por **Conquiste uma área** a descrição de todas as missões que usavam “Feche”.
 
 ### Adicionado
 

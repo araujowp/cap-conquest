@@ -8,20 +8,20 @@ const player = 'tutorial-player'
 const missions: { objective: string; target: Edge; initial: Edge[] }[] = [
   { objective: 'Conecte os pontos amarelos na horizontal', target: [[0, 1], [1, 1]], initial: [] },
   { objective: 'Conecte os pontos amarelos na vertical', target: [[1, 1], [1, 2]], initial: [] },
-  { objective: 'Feche uma área', target: [[1, 2], [2, 2]], initial: [
+  { objective: 'Conquiste uma área', target: [[1, 2], [2, 2]], initial: [
     [[1, 1], [2, 1]], [[1, 1], [1, 2]], [[2, 1], [2, 2]],
   ] },
-  { objective: 'Feche uma área', target: [[2, 4], [3, 4]], initial: [
+  { objective: 'Conquiste uma área', target: [[2, 4], [3, 4]], initial: [
     [[1, 4], [2, 4]], [[3, 4], [4, 4]],
     [[1, 5], [2, 5]], [[2, 5], [3, 5]], [[3, 5], [4, 5]],
     [[1, 4], [1, 5]], [[4, 4], [4, 5]],
   ] },
-  { objective: 'Feche uma área', target: [[2, 5], [3, 5]], initial: [
+  { objective: 'Conquiste uma área', target: [[2, 5], [3, 5]], initial: [
     [[1, 4], [2, 4]], [[1, 4], [1, 5]], [[1, 5], [1, 6]],
     [[2, 4], [2, 5]], [[3, 5], [3, 6]],
     [[1, 6], [2, 6]], [[2, 6], [3, 6]],
   ] },
-  { objective: 'Feche uma área', target: [[4, 1], [4, 2]], initial: [
+  { objective: 'Conquiste uma área', target: [[4, 1], [4, 2]], initial: [
     [[1, 1], [2, 1]], [[2, 1], [3, 1]], [[3, 1], [4, 1]],
     [[1, 4], [2, 4]], [[2, 4], [3, 4]], [[3, 4], [4, 4]],
     [[1, 1], [1, 2]], [[1, 2], [1, 3]], [[1, 3], [1, 4]],
