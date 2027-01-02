@@ -11,6 +11,7 @@ type Props = {
   onInvalid?: () => void
   highlighted?: Edge
   showHighlightedEdge?: boolean
+  tutorialAccent?: 'green'
 }
 
 function coords([a, b]: Edge) {
@@ -82,7 +83,7 @@ function locate(e: PointerEvent<HTMLDivElement>): number | null {
   return x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT ? pointId([x, y]) : null
 }
 
-export function GameBoard({ room, player, disabled, onMove, onInvalid, highlighted, showHighlightedEdge }: Props) {
+export function GameBoard({ room, player, disabled, onMove, onInvalid, highlighted, showHighlightedEdge, tutorialAccent }: Props) {
   const [selected, select] = useState<number | null>(null)
   const [hover, setHover] = useState<number | null>(null)
   const [error, setError] = useState('')
@@ -180,7 +181,7 @@ export function GameBoard({ room, player, disabled, onMove, onInvalid, highlight
   const preview: Edge | null = selected !== null && hover !== null && selected !== hover ?
     [pointAt(selected), pointAt(hover)] : null
   return (
-    <div className={'board ' + color + (disabled ? ' disabled' : '')} role="group"
+    <div className={'board ' + color + (tutorialAccent ? ' tutorial-green' : '') + (disabled ? ' disabled' : '')} role="group"
       aria-label="Tabuleiro de 6 por 7 pontos. As bordas brancas da célula com X já estão ocupadas." aria-disabled={disabled}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={reset}
       onLostPointerCapture={() => { if (drag.current) reset() }}

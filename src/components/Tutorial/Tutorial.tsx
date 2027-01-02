@@ -16,6 +16,11 @@ const missions: { objective: string; target: Edge; initial: Edge[] }[] = [
     [[1, 5], [2, 5]], [[2, 5], [3, 5]], [[3, 5], [4, 5]],
     [[1, 4], [1, 5]], [[4, 4], [4, 5]],
   ] },
+  { objective: 'Feche uma área', target: [[2, 5], [3, 5]], initial: [
+    [[1, 4], [2, 4]], [[1, 4], [1, 5]], [[1, 5], [1, 6]],
+    [[2, 4], [2, 5]], [[3, 5], [3, 6]],
+    [[1, 6], [2, 6]], [[2, 6], [3, 6]],
+  ] },
 ]
 
 function setup(index: number): Board {
@@ -81,6 +86,7 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
     <GameBoard room={room} player={player} disabled={result !== null}
       highlighted={result ? undefined : mission.target}
       showHighlightedEdge={!result && index === 3}
+      tutorialAccent={index === 4 ? 'green' : undefined}
       onMove={edge => finish(matches(edge, mission.target))}
       onInvalid={() => finish(false)} />
     <div className="tutorial-progress" aria-label={`Progresso do tutorial: missão ${index + 1} de ${missions.length}`}>

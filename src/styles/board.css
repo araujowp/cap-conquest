@@ -113,6 +113,7 @@
 }
 .tutorial-target circle { fill: #ffd166; stroke: #fff0a8; stroke-width: .05; filter: drop-shadow(0 0 .14px #ffd166) }
 .tutorial-missing-edge { stroke: #ffd166; stroke-width: .07; stroke-dasharray: .12 .1; filter: drop-shadow(0 0 .14px #ffd166); opacity: .9 }
+.tutorial-green .edge { stroke: #24d66f; filter: drop-shadow(0 0 .12px #24d66f) }
 .invalid { --team: #ffcc70; --rgb: 255 204 112 }
 .preview { stroke-dasharray: .1 .09 }
 .match .disabled .dot:not(.pink, .blue) { fill: #40536c }
