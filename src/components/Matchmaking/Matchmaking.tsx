@@ -44,8 +44,8 @@ export function Matchmaking({ searching, elapsed, connection, busy, onClick, onP
       </div>
       <p className="tip">Dica: conecte pontos adjacentes para fechar áreas.<br />Vence a maior área total!</p>
       {searching ? <button disabled={busy} onClick={onClick}>Cancelar busca</button> : <div className="lobby-actions">
-        <button disabled={busy} className="primary" onClick={onClick}>Jogar online</button>
         <button disabled={busy} onClick={onTutorial}>Como jogar</button>
+        <button disabled={busy} className="primary" onClick={onClick}>Jogar online</button>
         <button disabled={busy} onClick={onPlayAi}>Jogar contra IA</button>
       </div>}
     </>
