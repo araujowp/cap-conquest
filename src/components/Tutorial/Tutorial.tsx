@@ -5,12 +5,12 @@ import { playAreaCapture, playTutorialResult } from '../../services/turnSound'
 import type { Board, Edge, Point, Room } from '../../types/game'
 
 const player = 'tutorial-player'
-const missions: { objective: string; target: Edge; initial: Edge[]; illegal?: boolean; capturesRequired?: number; highlightedPoints?: Point[]; instruction?: string }[] = [
+const missions: { objective: string; target: Edge; initial: Edge[]; illegal?: 'target' | 'any'; capturesRequired?: number; highlightedPoints?: Point[]; instruction?: string }[] = [
   { objective: 'Conecte os pontos amarelos na horizontal', target: [[0, 1], [1, 1]], initial: [] },
   { objective: 'Conecte os pontos amarelos na vertical', target: [[1, 1], [1, 2]], initial: [] },
-  { objective: 'Jogada ilegal', target: [[0, 0], [2, 0]], initial: [], illegal: true,
+  { objective: 'Jogada ilegal', target: [[0, 0], [2, 0]], initial: [], illegal: 'target',
     instruction: 'Tente conectar' },
-  { objective: 'Jogada Ilegal 2', target: [[0, 0], [1, 1]], initial: [], illegal: true,
+  { objective: 'Jogada Ilegal 2', target: [[0, 0], [1, 1]], initial: [], illegal: 'any',
     instruction: 'Tente conectar' },
   { objective: 'Conquiste uma área', target: [[1, 2], [2, 2]], initial: [
     [[1, 1], [2, 1]], [[1, 1], [1, 2]], [[2, 1], [2, 2]],
@@ -98,7 +98,8 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
       return
     }
     if (mission.illegal) {
-      setResult('success')
+      const passed = mission.illegal === 'any' || (edge && matches(edge, mission.target))
+      setResult(passed ? 'success' : 'failure')
       playTutorialResult(false)
       return
     }
@@ -145,7 +146,7 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
       highlightedPoints={mission.highlightedPoints}
       showHighlightedEdge={!result && index === 3}
       onMove={finish}
-      onInvalid={() => finish()} />
+      onInvalid={edge => finish(mission.illegal ? edge : undefined)} />
     <div className="tutorial-progress" aria-label={`Progresso do tutorial: missão ${index + 1} de ${missions.length}`}>
       <div className="track">
         <div style={{ width: `${(index + (result === 'success' ? 1 : 0)) / missions.length * 100}%` }} />

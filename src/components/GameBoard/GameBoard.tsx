@@ -8,7 +8,7 @@ type Props = {
   player?: string
   disabled: boolean
   onMove?: (edge: Edge) => void
-  onInvalid?: () => void
+  onInvalid?: (edge: Edge) => void
   highlighted?: Edge
   showHighlightedEdge?: boolean
   tutorialAccent?: 'green'
@@ -140,7 +140,7 @@ export function GameBoard({ room, player, disabled, onMove, onInvalid, highlight
     }
     const pair: Edge = [pointAt(a), pointAt(b)]
     const reason = invalidMove(board, ...pair)
-    if (reason) { setError(reason); onInvalid?.() }
+    if (reason) { setError(reason); onInvalid?.(pair) }
     else onMove?.(pair)
   }
 

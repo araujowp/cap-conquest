@@ -8,6 +8,8 @@
 
 ### Corrigido
 
+- A missão 3 só avança ao tentar conectar os dois pontos dourados, em qualquer sentido.
+
 - Corrigida a missão 10 para permitir o uso de cada jogada extra. Após duas ou mais conquistas consecutivas, a missão termina com uma conexão válida sem captura.
 
 - Reordenado o botão **Como jogar** para aparecer antes de **Jogar online** na tela inicial.
