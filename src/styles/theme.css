@@ -142,7 +142,7 @@ button:disabled { cursor: default }
 .tutorial-actions .primary { border-color: #54cbff; background: #153a56 }
 .tutorial-actions button:disabled { opacity: .5 }
 .tutorial-complete { min-height: 55cqw; align-content: center; gap: 4cqw }
-.tutorial-complete h1 { color: var(--cyan); font-size: max(24px, 6cqw); line-height: 1.15; text-shadow: 0 0 2cqw #2bcaff80 }
+.tutorial-complete h1 { color: #ffd166; font-size: max(24px, 6cqw); line-height: 1.15; text-shadow: 0 0 2cqw rgb(255 209 102 / .55) }
 .tutorial-complete p { max-width: 90%; font-size: max(15px, 3.7cqw) }
 .tutorial-complete button { width: 100%; min-height: 44px; border: 1.5px solid #54cbff; border-radius: 2cqw; color: #ebf5ff; background: #153a56; font-size: max(15px, 3.7cqw); padding: 1.8cqw 3.6cqw }
 .difficulty-title { display: grid; gap: 1.3cqw; margin-bottom: 5cqw }
