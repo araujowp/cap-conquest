@@ -5,7 +5,7 @@ import { playTutorialResult } from '../../services/turnSound'
 import type { Board, Edge, Room } from '../../types/game'
 
 const player = 'tutorial-player'
-const missions: { objective: string; target: Edge; initial: Edge[]; illegal?: boolean; instruction?: string }[] = [
+const missions: { objective: string; target: Edge; initial: Edge[]; illegal?: boolean; requiresExtraMove?: boolean; instruction?: string }[] = [
   { objective: 'Conecte os pontos amarelos na horizontal', target: [[0, 1], [1, 1]], initial: [] },
   { objective: 'Conecte os pontos amarelos na vertical', target: [[1, 1], [1, 2]], initial: [] },
   { objective: 'Jogada ilegal', target: [[0, 0], [2, 0]], initial: [], illegal: true,
@@ -31,6 +31,9 @@ const missions: { objective: string; target: Edge; initial: Edge[]; illegal?: bo
     [[1, 1], [1, 2]], [[1, 2], [1, 3]], [[1, 3], [1, 4]],
     [[4, 2], [4, 3]], [[4, 3], [4, 4]],
   ] },
+  { objective: 'Jogada Extra', target: [[4, 4], [5, 4]], requiresExtraMove: true, initial: [
+    [[4, 4], [4, 5]], [[5, 4], [5, 5]], [[4, 5], [5, 5]],
+  ] },
 ]
 
 function setup(index: number): Board {
@@ -48,6 +51,7 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
   const [result, setResult] = useState<'success' | 'failure' | null>(null)
   const [showFeedback, setShowFeedback] = useState(false)
   const [completed, setCompleted] = useState(false)
+  const [extraDone, setExtraDone] = useState(false)
   const mission = missions[index]
 
   useEffect(() => {
@@ -61,8 +65,22 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
     if (completed) playTutorialResult(true)
   }, [completed])
 
-  function finish(success: boolean) {
+  function finish(success: boolean, edge?: Edge) {
     if (result) return
+    if (mission.requiresExtraMove) {
+      if (!extraDone) {
+        if (!success) { setResult('failure'); playTutorialResult(false); return }
+        setBoard(previous => play(previous, ...mission.target, player).board)
+        setExtraDone(true)
+        return
+      }
+      if (edge) {
+        setBoard(previous => play(previous, ...edge, player).board)
+        setResult('success')
+        playTutorialResult(true)
+      } else { setResult('failure'); playTutorialResult(false) }
+      return
+    }
     if (mission.illegal) {
       setResult('success')
       playTutorialResult(false)
@@ -77,10 +95,12 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
     if (result === 'failure') {
       setBoard(setup(index))
       setResult(null)
+      setExtraDone(false)
     } else if (index < missions.length - 1) {
       setIndex(index + 1)
       setBoard(setup(index + 1))
       setResult(null)
+      setExtraDone(false)
     } else setCompleted(true)
   }
 
@@ -104,7 +124,7 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
     <GameBoard room={room} player={player} disabled={result !== null}
       highlighted={mission.target}
       showHighlightedEdge={!result && index === 3}
-      onMove={edge => finish(matches(edge, mission.target))}
+      onMove={edge => finish(matches(edge, mission.target), edge)}
       onInvalid={() => finish(false)} />
     <div className="tutorial-progress" aria-label={`Progresso do tutorial: missão ${index + 1} de ${missions.length}`}>
       <div className="track">
