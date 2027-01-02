@@ -31,7 +31,7 @@ const missions: { objective: string; target: Edge; initial: Edge[]; illegal?: bo
     [[1, 1], [1, 2]], [[1, 2], [1, 3]], [[1, 3], [1, 4]],
     [[4, 2], [4, 3]], [[4, 3], [4, 4]],
   ] },
-  { objective: 'Jogada Extra', target: [[4, 4], [5, 4]], requiresExtraMove: true, initial: [
+  { objective: 'Jogada Extra', target: [[4, 4], [5, 4]], requiresExtraMove: true, instruction: 'Ganhe uma jogada extra', initial: [
     [[4, 4], [4, 5]], [[5, 4], [5, 5]], [[4, 5], [5, 5]],
   ] },
 ]
