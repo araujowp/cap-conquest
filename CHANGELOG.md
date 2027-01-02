@@ -4,6 +4,8 @@
 
 ### Corrigido
 
+- A missão 10 exige duas conquistas consecutivas em qualquer ordem, cada uma com aviso e som de captura, e uma terceira conexão válida para concluir.
+
 - Reordenado o botão **Como jogar** para aparecer antes de **Jogar online** na tela inicial.
 - Centralizada a mensagem **Tente novamente** no tabuleiro quando uma missão do tutorial falha.
 - Corrigido o desaparecimento automático das mensagens de sucesso e falha, incluindo suas bordas e fundos.
