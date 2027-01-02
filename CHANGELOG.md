@@ -8,6 +8,7 @@
 - Centralizada a mensagem **Tente novamente** no tabuleiro quando uma missão do tutorial falha.
 - Corrigido o desaparecimento automático das mensagens de sucesso e falha, incluindo suas bordas e fundos.
 - Corrigido o preenchimento visual da barra de progresso do tutorial, que agora usa o gradiente ciano corretamente.
+- Adicionada tela final com a mensagem **Parabéns você completou o tutorial** após a última missão.
 
 ### Adicionado
 
