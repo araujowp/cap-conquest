@@ -4,7 +4,7 @@
 
 ### Corrigido
 
-- A missão 10 exige duas conquistas consecutivas em qualquer ordem, cada uma com aviso e som de captura, e uma terceira conexão válida para concluir.
+- Corrigida a missão 10 para permitir o uso de cada jogada extra. Após duas ou mais conquistas consecutivas, a missão termina com uma conexão válida sem captura.
 
 - Reordenado o botão **Como jogar** para aparecer antes de **Jogar online** na tela inicial.
 - Centralizada a mensagem **Tente novamente** no tabuleiro quando uma missão do tutorial falha.

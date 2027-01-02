@@ -88,7 +88,7 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
         return
       }
       setBoard(move.board)
-      if (needsCapture) {
+      if (needsCapture || (mission.capturesRequired === 2 && move.extraTurn)) {
         setExtraNotice(true)
         playAreaCapture()
         return
