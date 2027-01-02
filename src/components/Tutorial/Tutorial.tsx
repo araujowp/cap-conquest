@@ -80,6 +80,7 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
     </header>
     <GameBoard room={room} player={player} disabled={result !== null}
       highlighted={result ? undefined : mission.target}
+      showHighlightedEdge={!result && index === 3}
       onMove={edge => finish(matches(edge, mission.target))}
       onInvalid={() => finish(false)} />
     <div className="tutorial-progress" aria-label={`Progresso do tutorial: missão ${index + 1} de ${missions.length}`}>

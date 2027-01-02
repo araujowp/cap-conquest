@@ -12,6 +12,7 @@
 - Reduzido o tamanho dos pontos destacados nas missões do tutorial.
 - Ajustado novamente o tamanho dos pontos destacados para ficarem mais discretos.
 - Adicionada a missão 4 do tutorial, com fechamento de uma área horizontal de 1 × 3.
+- A missão 4 agora exibe claramente o contorno 1 × 3 com apenas o último traço faltando.
 
 ### Adicionado
 
