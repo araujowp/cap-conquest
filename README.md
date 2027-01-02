@@ -143,6 +143,7 @@ A migração importa salas finalizadas ainda disponíveis e conta os lances pres
 | --- | --- |
 | `npm test` | Motor, relógios e RPCs com PostgreSQL em memória (PGlite) e identidades locais |
 | `npm run test:ui` | Dois contextos do Google Chrome instalado, com Vite local, RPCs em memória e notificações simuladas |
+| `npm run test:tutorial` | As dez missões no Google Chrome instalado, com Supabase local simulado e verificação dos eventos de áudio |
 | `npm run build` | TypeScript estrito e bundle de produção em `dist/` |
 | `npm run preview` | Prévia da versão compilada |
 

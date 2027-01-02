@@ -2,6 +2,10 @@
 
 ## [3.6.0] - 2027-01-02
 
+### Testes
+
+- Adicionados testes de interface das dez missões do tutorial, incluindo novas tentativas, progresso, sons e jogadas extras consecutivas.
+
 ### Corrigido
 
 - Corrigida a missão 10 para permitir o uso de cada jogada extra. Após duas ou mais conquistas consecutivas, a missão termina com uma conexão válida sem captura.
