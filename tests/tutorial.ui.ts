@@ -140,7 +140,7 @@ cases.forEach(({ name, edge, area, illegal }, i) => {
   })
 })
 
-test('Missão 10 — exige duas capturas antes da conexão livre', async t => {
+test('Missão 10 — exige três capturas antes da conexão livre', async t => {
   const ui = await openMission(t, 10)
   assert.deepEqual(await ui.targets(), [...left, ...right])
   await ui.capture(left, 1)
@@ -148,8 +148,19 @@ test('Missão 10 — exige duas capturas antes da conexão livre', async t => {
   await ui.retry()
   await ui.capture(right, 1)
   await ui.capture(left, 2)
+  await ui.capture(middle, 3)
   await ui.connect(free)
   await ui.success()
+})
+
+test('Missão 10 — falha ao traçar uma linha no topo com a área direita ainda aberta', async t => {
+  const ui = await openMission(t, 10)
+  await ui.capture(left, 1)
+  await ui.capture(middle, 2)
+  assert.equal(await ui.page.locator('.tutorial-heading p').textContent(), 'Conquiste outra área com a jogada extra.')
+  await ui.connect([[3, 0], [4, 0]])
+  assert.equal(await ui.next.count(), 0)
+  await ui.retry()
 })
 
 test('Missão 10 — permite usar a terceira jogada extra antes de concluir', async t => {
@@ -157,6 +168,7 @@ test('Missão 10 — permite usar a terceira jogada extra antes de concluir', as
   await ui.capture(left, 1)
   await ui.capture(right, 2)
   await ui.capture(middle, 3)
+  assert.equal(await ui.page.locator('.tutorial-heading p').textContent(), 'Faça uma conexão válida em qualquer lugar.')
   await ui.connect(free)
   await ui.success()
   await ui.next.click()

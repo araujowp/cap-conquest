@@ -34,7 +34,7 @@ const missions: { objective: string; target: Edge; initial: Edge[]; illegal?: bo
   { objective: 'Jogada Extra', target: [[4, 4], [5, 4]], capturesRequired: 1, instruction: 'Ganhe uma jogada extra', initial: [
     [[4, 4], [4, 5]], [[5, 4], [5, 5]], [[4, 5], [5, 5]],
   ] },
-  { objective: 'Jogada Extra 2', target: [[3, 1], [4, 1]], capturesRequired: 2, highlightedPoints: [[1, 1], [2, 1], [3, 1], [4, 1]],
+  { objective: 'Jogada Extra 2', target: [[3, 1], [4, 1]], capturesRequired: 3, highlightedPoints: [[1, 1], [2, 1], [3, 1], [4, 1]],
     instruction: 'Ganhe jogadas extras consecutivas', initial: [
       [[1, 2], [2, 2]], [[1, 1], [1, 2]], [[2, 1], [2, 2]],
       [[3, 2], [4, 2]], [[3, 1], [3, 2]], [[4, 1], [4, 2]],
@@ -59,6 +59,8 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
   const extraStage = board.regions.length
   const [extraNotice, setExtraNotice] = useState(false)
   const mission = missions[index]
+  const needsCapture = extraStage < (mission.capturesRequired ?? 0)
+  const consecutive = (mission.capturesRequired ?? 0) > 1
 
   useEffect(() => {
     if (!extraNotice || result) return
@@ -81,14 +83,13 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
     if (result) return
     if (mission.capturesRequired) {
       const move = edge && play(board, ...edge, player)
-      const needsCapture = extraStage < mission.capturesRequired
       if (!move || (needsCapture && !move.extraTurn)) {
         setResult('failure')
         playTutorialResult(false)
         return
       }
       setBoard(move.board)
-      if (needsCapture || (mission.capturesRequired === 2 && move.extraTurn)) {
+      if (needsCapture || (consecutive && move.extraTurn)) {
         setExtraNotice(true)
         playAreaCapture()
         return
@@ -131,12 +132,12 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
     <header className="tutorial-heading">
       <span className="eyebrow">Tutorial</span>
       <h1>{index + 1} {mission.objective}</h1>
-      <p>{mission.capturesRequired === 2 && extraStage > 0
-        ? extraStage === 1 ? 'Conquiste outra área com a jogada extra.' : 'Faça uma conexão válida em qualquer lugar.'
+      <p>{consecutive && extraStage > 0
+        ? needsCapture ? 'Conquiste outra área com a jogada extra.' : 'Faça uma conexão válida em qualquer lugar.'
         : mission.instruction ?? 'Toque em dois pontos ou arraste para fazer a conexão.'}</p>
     </header>
     <GameBoard room={room} player={player} disabled={result !== null}
-      highlighted={mission.capturesRequired === 2 && extraStage >= 2 ? undefined : mission.target}
+      highlighted={consecutive && !needsCapture ? undefined : mission.target}
       highlightedPoints={mission.highlightedPoints}
       showHighlightedEdge={!result && index === 3}
       onMove={finish}

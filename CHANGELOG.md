@@ -12,7 +12,7 @@
 
 - A missão 3 só avança ao tentar conectar os dois pontos dourados, em qualquer sentido.
 
-- Corrigida a missão 10 para permitir o uso de cada jogada extra. Após duas ou mais conquistas consecutivas, a missão termina com uma conexão válida sem captura.
+- A missão 10 exige as três conquistas consecutivas antes da jogada livre. Um teste de regressão verifica que traçar uma linha fora da última área ainda aberta resulta em falha.
 
 - Reordenado o botão **Como jogar** para aparecer antes de **Jogar online** na tela inicial.
 - Centralizada a mensagem **Tente novamente** no tabuleiro quando uma missão do tutorial falha.
