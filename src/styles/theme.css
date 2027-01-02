@@ -124,13 +124,14 @@ button:disabled { cursor: default }
 :is(.lobby-actions, .panel) > button:disabled { opacity: .55 }
 .lobby-actions { display: grid; gap: 2.3cqw; width: 100% }
 .lobby-actions button { width: 100% }
-.tutorial-screen { width: 100%; display: grid; justify-items: center; gap: 2cqw }
+.tutorial-screen { position: relative; width: 100%; display: grid; justify-items: center; gap: 2cqw }
 .tutorial-heading { display: grid; gap: 1.5cqw }
 .tutorial-heading h1 { font-size: max(18px, 4.7cqw); line-height: 1.2 }
 .tutorial-screen .board { margin: 2cqw auto }
 .tutorial-progress { display: flex; align-items: center; width: 100% }
 .tutorial-progress .track { height: 4cqw; width: 100% }
-.tutorial-feedback { min-height: 5cqw; color: #bafacb; font-weight: 700; font-size: max(15px, 3.7cqw) }
+.tutorial-feedback { position: absolute; z-index: 3; left: 50%; top: 50%; translate: -50% -50%; min-width: 48%; padding: 2.5cqw 4cqw; border: 1px solid #8ff0ff; border-radius: 999px; background: #101c30ed; color: #bafacb; font-weight: 700; font-size: max(15px, 3.7cqw); text-align: center; pointer-events: none; box-shadow: 0 0 3cqw rgb(146 241 255 / .32) }
+.tutorial-feedback.failure { border-color: var(--pink); color: #ff9aaa; box-shadow: 0 0 3cqw rgb(255 101 125 / .35) }
 .tutorial-actions { display: grid; gap: 2cqw; width: 100% }
 .tutorial-actions button { min-height: 44px; width: 100%; border: 1.5px solid #425672; border-radius: 2cqw; color: #ebf5ff; background: #1a283d; font-size: max(15px, 3.7cqw) }
 .tutorial-actions .primary { border-color: #54cbff; background: #153a56 }
