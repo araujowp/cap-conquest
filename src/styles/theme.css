@@ -127,6 +127,7 @@ button:disabled { cursor: default }
 .tutorial-screen { position: relative; width: 100%; display: grid; justify-items: center; gap: 2cqw }
 .tutorial-heading { display: grid; gap: 1.5cqw }
 .tutorial-heading h1 { font-size: max(18px, 4.7cqw); line-height: 1.2 }
+.tutorial-screen .eyebrow { color: #ffd166; font-size: max(18px, 4.7cqw); font-weight: 750; letter-spacing: normal; text-transform: none; text-shadow: 0 0 1.5cqw rgb(255 209 102 / .45) }
 .tutorial-screen .board { margin: 2cqw auto }
 .tutorial-progress { display: flex; align-items: center; width: 100% }
 .tutorial-progress .track { height: 4cqw; width: 100% }

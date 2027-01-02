@@ -77,7 +77,7 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
   } as Room
 
   if (completed) return <section className="tutorial-screen tutorial-complete" aria-label="Tutorial concluído">
-    <span className="eyebrow">Como jogar</span>
+    <span className="eyebrow">Tutorial</span>
     <h1>Parabéns você completou o tutorial</h1>
     <p>Agora você já pode jogar online ou desafiar a IA.</p>
     <button className="primary" onClick={onExit}>Voltar</button>
@@ -85,7 +85,7 @@ export function Tutorial({ onExit }: { onExit: () => void }) {
 
   return <section className="tutorial-screen" aria-label="Tutorial interativo">
     <header className="tutorial-heading">
-      <span className="eyebrow">Como jogar</span>
+      <span className="eyebrow">Tutorial</span>
       <h1>{index + 1} {mission.objective}</h1>
       <p>Toque em dois pontos ou arraste para fazer a conexão.</p>
     </header>
